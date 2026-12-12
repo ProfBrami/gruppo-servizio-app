@@ -329,7 +329,7 @@ V.oggi = () => {
   if (!S.members.length) return `<div class="welcome"><div class="logo">${I('users')}</div><h2>Benvenuto</h2><p class="muted" style="max-width:420px;margin:0 auto 22px">Tieni sotto mano il tuo gruppo: visite, presenze, ministero, rapporti e promemoria.</p>
     <div style="max-width:360px;margin:0 auto;display:grid;gap:10px">
       <button class="btn pri block" onclick="importSheet()">${I('clip')} Incolla l'elenco delle persone</button>
-      ${window.Sync && Sync.available ? `<button class="btn block" onclick="location.hash='#impostazioni'">${I('cloud')} Accedi e sincronizza</button>` : ''}
+      ${window.Sync && Sync.available ? `<button class="btn block" onclick="location.hash='#impostazioni'">${I('cloud')} Accedi con Google e sincronizza</button>` : ''}
       <button class="btn ghost block" onclick="memberForm()">${I('plus')} Aggiungi una persona</button>
       <button class="btn ghost block" onclick="restoreBackup()">${I('upload')} Ripristina un backup</button>
       <button class="btn ghost block" onclick="loadDemo()">Prova con dati di esempio</button></div></div>`;
@@ -396,7 +396,7 @@ function memberView(id){
     <div style="font-size:21px;font-weight:700;letter-spacing:-.02em">${esc(full(m))}</div>
     <div class="sub">${[m.ruolo, m.pioniere?'pioniere '+m.pioniere:'', m.indirizzo].filter(Boolean).map(esc).join(' · ')||'Famiglia '+esc(m.cognome)}</div>
     <div class="btns" style="justify-content:center;margin-top:14px">${m.telefono?`<a class="btn sm" href="tel:${esc(m.telefono)}">${I('phone')} Chiama</a><a class="btn sm" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">${I('chat')} WhatsApp</a>`:''}<button class="btn sm ghost" onclick="memberForm('${id}')">${I('edit')} Modifica</button></div></div>
-  <div class="stats">
+  <div class="stats" style="grid-template-columns:repeat(3,1fr)">
     <div class="stat"><b>${lv?diffDays(lv,t):'—'}</b><span>giorni dall'ultima visita</span></div>
     <div class="stat"><b>${lm?diffDays(lm,t):'—'}</b><span>giorni dall'ultima uscita insieme</span></div>
     <div class="stat"><b>${a.pct==null?'—':a.pct+'%'}</b><span>presenze in 3 mesi (${a.pres}/${a.tot})</span></div></div>
@@ -548,64 +548,65 @@ V.impostazioni = (arg) => {
 };
 function accountCard(){
   const Y = window.Sync;
-  if (!Y || !Y.available) return `<div class="card">${sec('cloudOff','Sincronizzazione','','')}<p class="small muted" style="margin:6px 0 0">${Y && Y.loading ? 'Caricamento…' : 'Non ancora attiva in questa versione. I dati restano su questo dispositivo: usa il backup per spostarli.'}</p></div>`;
+  if (!Y || !Y.available) return `<div class="card">${sec('cloudOff','Sincronizzazione')}<p class="small muted" style="margin:6px 0 0">Caricamento…</p></div>`;
   const s = Y.state();
-  if (s.locked) return `<div class="card">${sec('lock','Dati online da sbloccare','','bi-warn')}<p class="small" style="margin:6px 0 12px">I dati online sono protetti con un'altra password (forse l'hai cambiata o reimpostata). Inserisci quella vecchia per recuperarli, oppure sostituiscili con i dati di questo dispositivo.</p>
-    <input type="password" id="uOld" placeholder="Password con cui erano protetti" autocomplete="current-password"><div class="btns" style="margin-top:10px"><button class="btn pri" onclick="Sync.unlock(document.getElementById('uOld').value)">${I('lock')} Sblocca</button><button class="btn danger" onclick="overwriteCloud()">Sostituisci con questo dispositivo</button><button class="btn ghost" onclick="Sync.logout()">Esci</button></div></div>`;
-  if (s.user) { const lbl = {ok:'Sincronizzato', busy:'Sincronizzazione…', offline:'Offline: sincronizzo appena torni online', error:'Errore: riprovo a breve'}[s.status]||'';
-    return `<div class="card">${sec(s.status==='ok'?'cloudOk':s.status==='error'?'cloudOff':'cloud','Account e sincronizzazione','','bi-ok')}
-    <div class="row first"><div class="grow"><div class="name">${esc(s.user)}</div><div class="sub">${lbl}${s.last?' · ultimo '+new Date(s.last).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}</div></div></div>
-    <p class="small muted" style="margin:2px 0 12px">I dati sono cifrati su questo dispositivo con la tua password prima di essere inviati. Accedi con la stessa email sugli altri dispositivi.</p>
-    <div class="btns"><button class="btn sm" onclick="Sync.pushNow()">${I('refresh')} Sincronizza ora</button><button class="btn sm ghost" onclick="changePwSheet()">${I('lock')} Cambia password</button><button class="btn sm ghost" onclick="logoutSheet()">${I('logout')} Esci</button></div></div>`; }
-  return `<div class="card">${sec('cloud','Account e sincronizzazione')}
-    <p class="small muted" style="margin:6px 0 4px">Registrati una volta e ritrovi gli stessi dati su telefono, tablet e computer. Gratis. I dati vengono cifrati con la tua password prima di lasciare il dispositivo.</p>
-    <div class="seg" style="margin-top:12px" id="authSeg"><button class="on" data-m="login">Accedi</button><button data-m="reg">Registrati</button></div>
-    <input type="email" id="aE" placeholder="Email" autocomplete="email" style="margin-bottom:8px">
-    <input type="password" id="aP" placeholder="Password (almeno 8 caratteri)" autocomplete="current-password">
-    <input type="password" id="aP2" placeholder="Ripeti la password" autocomplete="new-password" style="margin-top:8px;display:none">
-    <p class="small" id="aWarn" style="display:none;color:var(--warn);margin:10px 0 0">Ricorda bene la password: serve anche a decifrare i dati. Se la perdi, i dati online non si recuperano (restano quelli sul dispositivo e i backup).</p>
-    <div class="btns" style="margin-top:12px"><button class="btn pri" id="aGo">${I('check')} Accedi</button><button class="btn ghost sm" id="aForgot">Password dimenticata?</button></div></div>`;
+  if (!s.user) return `<div class="card">${sec('cloud','Account e sincronizzazione')}
+    <p class="small muted" style="margin:6px 0 14px">Accedi una volta e ritrovi gli stessi dati su telefono, tablet e computer. È gratuito, e i dati vengono cifrati sul dispositivo prima di essere inviati.</p>
+    <button class="btn pri block" onclick="googleLogin()"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#fff" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#fff" opacity=".85" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#fff" opacity=".7" d="M6.4 14a6 6 0 0 1 0-3.9V7.4H3.1a10 10 0 0 0 0 9.1z"/><path fill="#fff" opacity=".55" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4l3.3 2.6C7.2 7.8 9.4 6 12 6z"/></svg> Accedi con Google</button>
+    <details style="margin-top:14px"><summary class="small muted" style="cursor:pointer">Oppure usa email e password</summary>
+      <input type="email" id="aE" placeholder="Email" autocomplete="email" style="margin:12px 0 8px">
+      <input type="password" id="aP" placeholder="Password (almeno 8 caratteri)" autocomplete="current-password">
+      <div class="btns" style="margin-top:10px"><button class="btn sm" id="aIn">Accedi</button><button class="btn sm ghost" id="aReg">Crea account</button><button class="btn sm ghost" id="aForgot">Password dimenticata?</button></div>
+    </details></div>`;
+  if (s.phase==='create') return `<div class="card">${sec('lock','Scegli la frase segreta','','bi-warn')}
+    <p class="small" style="margin:6px 0 4px">Hai effettuato l'accesso come <b>${esc(s.user)}</b>. Ora scegli una frase segreta: protegge i tuoi dati, e nemmeno Google può leggerli.</p>
+    <p class="small muted" style="margin:0 0 12px">La scriverai una sola volta su ogni nuovo dispositivo. Usa qualcosa di facile da ricordare per te, per esempio tre o quattro parole. Se la dimentichi, i dati online non si possono recuperare, ma restano quelli sui tuoi dispositivi.</p>
+    <input type="password" id="ph1" placeholder="Frase segreta (almeno 8 caratteri)" autocomplete="new-password" style="margin-bottom:8px"><input type="password" id="ph2" placeholder="Ripeti la frase segreta" autocomplete="new-password">
+    <div class="btns" style="margin-top:12px"><button class="btn pri" id="phGo">${I('check')} Attiva la sincronizzazione</button><button class="btn ghost" onclick="logoutSheet()">Esci</button></div></div>`;
+  if (s.phase==='unlock' || s.phase==='locked') return `<div class="card">${sec('lock', s.phase==='unlock'?'Sblocca i tuoi dati':'Frase segreta cambiata','','bi-warn')}
+    <p class="small" style="margin:6px 0 12px">${s.phase==='unlock'?'Su questo account ci sono già dei dati. Scrivi la frase segreta che hai scelto per ritrovarli qui.':'La frase segreta è stata cambiata su un altro dispositivo. Scrivi quella nuova per continuare a sincronizzare.'} I dati di questo dispositivo verranno uniti a quelli online.</p>
+    <input type="password" id="phU" placeholder="Frase segreta" autocomplete="current-password">
+    <div class="btns" style="margin-top:12px"><button class="btn pri" id="phUnlock">${I('lock')} Sblocca</button><button class="btn ghost" onclick="logoutSheet()">Esci</button></div>
+    <details style="margin-top:14px"><summary class="small muted" style="cursor:pointer">Ho dimenticato la frase segreta</summary><p class="small muted">Puoi sostituire i dati online con quelli di questo dispositivo e scegliere una nuova frase. I dati che erano solo online andranno persi.</p><button class="btn sm danger" onclick="overwriteCloud()">Sostituisci con questo dispositivo</button></details></div>`;
+  const lbl = {ok:'Sincronizzato', busy:'Sincronizzazione…', offline:'Offline: sincronizzo appena torni online', error:'Errore: riprovo a breve'}[s.status]||'';
+  return `<div class="card">${sec(s.status==='ok'?'cloudOk':s.status==='error'?'cloudOff':'cloud','Account e sincronizzazione','','bi-ok')}
+    <div class="row first"><div class="grow"><div class="name">${esc(s.user)}</div><div class="sub">${lbl}${s.last?' · '+new Date(s.last).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}</div></div></div>
+    <p class="small muted" style="margin:2px 0 12px">I dati sono cifrati con la tua frase segreta prima di lasciare il dispositivo. Sugli altri dispositivi accedi con lo stesso account.</p>
+    <div class="btns"><button class="btn sm" onclick="Sync.pushNow()">${I('refresh')} Sincronizza ora</button><button class="btn sm ghost" onclick="changePhraseSheet()">${I('lock')} Cambia frase segreta</button><button class="btn sm ghost" onclick="logoutSheet()">${I('logout')} Esci</button></div></div>`;
 }
+async function googleLogin(){ try { await Sync.google(); } catch(err) { if (err.code !== 'auth/popup-closed-by-user') toast(authMsg(err)); } }
 function wireAccount(){
-  const seg = $('#authSeg'); if (!seg) return; let mode = 'login';
-  seg.querySelectorAll('button').forEach(b => b.onclick = () => { mode = b.dataset.m; seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x===b));
-    $('#aP2').style.display = $('#aWarn').style.display = mode==='reg' ? '' : 'none'; $('#aGo').innerHTML = I('check')+(mode==='reg'?' Crea account':' Accedi'); $('#aP').autocomplete = mode==='reg'?'new-password':'current-password'; });
-  $('#aGo').onclick = async () => {
-    const e = $('#aE').value.trim(), p = $('#aP').value;
-    if (!e || p.length < 8) { toast('Inserisci email e una password di almeno 8 caratteri'); return; }
-    if (mode==='reg' && p !== $('#aP2').value) { toast('Le password non coincidono'); return; }
-    $('#aGo').disabled = true;
-    try { if (mode==='reg') await Sync.register(e, p); else await Sync.login(e, p); toast(mode==='reg'?'Account creato: dati sincronizzati':'Accesso eseguito'); }
-    catch(err) { toast(authMsg(err)); }
-    finally { const b = $('#aGo'); if (b) b.disabled = false; render(); }
-  };
-  $('#aForgot').onclick = async () => { const e = $('#aE').value.trim(); if (!e) { toast('Scrivi prima la tua email'); return; }
-    try { await Sync.resetPassword(e); toast('Ti ho inviato un\'email per reimpostare la password'); } catch(err) { toast(authMsg(err)); } };
+  const busy = async (btn, fn) => { if (!btn) return; btn.disabled = true; try { await fn(); } catch(err) { toast(authMsg(err)); } finally { if (document.body.contains(btn)) btn.disabled = false; render(); } };
+  const cred = () => { const e = $('#aE').value.trim(), p = $('#aP').value; if (!e || p.length < 8) { toast('Inserisci email e una password di almeno 8 caratteri'); return null; } return [e,p]; };
+  if ($('#aIn')) $('#aIn').onclick = () => { const c = cred(); if (c) busy($('#aIn'), () => Sync.login(...c)); };
+  if ($('#aReg')) $('#aReg').onclick = () => { const c = cred(); if (c) busy($('#aReg'), () => Sync.register(...c)); };
+  if ($('#aForgot')) $('#aForgot').onclick = async () => { const e = $('#aE').value.trim(); if (!e) { toast('Scrivi prima la tua email'); return; } try { await Sync.resetPassword(e); toast('Ti ho inviato un\'email per reimpostare la password'); } catch(err) { toast(authMsg(err)); } };
+  if ($('#phGo')) $('#phGo').onclick = () => { const a = $('#ph1').value, b = $('#ph2').value; if (a.length < 8) { toast('Almeno 8 caratteri'); return; } if (a !== b) { toast('Le due frasi non coincidono'); return; } busy($('#phGo'), async () => { await Sync.createPhrase(a); toast('Sincronizzazione attiva'); }); };
+  if ($('#phUnlock')) $('#phUnlock').onclick = () => { const a = $('#phU').value; if (!a) return; busy($('#phUnlock'), async () => { await Sync.unlock(a); toast('Dati sbloccati'); }); };
 }
 function authMsg(err){ const c = (err && err.code) || ''; return ({
+  'sync/wrong-phrase':'Frase segreta non corretta',
   'auth/invalid-credential':'Email o password non corrette', 'auth/wrong-password':'Password non corretta', 'auth/user-not-found':'Nessun account con questa email',
   'auth/email-already-in-use':'Esiste già un account con questa email: usa Accedi', 'auth/invalid-email':'Email non valida', 'auth/weak-password':'Password troppo debole',
-  'auth/network-request-failed':'Nessuna connessione a internet', 'auth/too-many-requests':'Troppi tentativi: riprova tra qualche minuto'})[c] || ('Errore: '+(err && err.message || err)); }
-function changePwSheet(){
-  sheet(`<h3>Cambia password</h3><p class="small muted" style="margin:0">I dati online verranno cifrati di nuovo con la nuova password. Sugli altri dispositivi dovrai inserirla.</p>
-    <label class="f">Password attuale</label><input type="password" id="cO" autocomplete="current-password">
-    <label class="f">Nuova password</label><input type="password" id="cN" autocomplete="new-password">
-    <label class="f">Ripeti la nuova password</label><input type="password" id="cN2" autocomplete="new-password">
-    ${btnsRow(`<button class="btn pri" id="cS">${I('check')} Cambia</button><button class="btn ghost" data-close>Annulla</button>`)}`,
-  (el, close) => el.querySelector('#cS').onclick = async () => {
-    const o = el.querySelector('#cO').value, n = el.querySelector('#cN').value;
-    if (n.length < 8) { toast('Almeno 8 caratteri'); return; } if (n !== el.querySelector('#cN2').value) { toast('Le password non coincidono'); return; }
-    try { await Sync.changePassword(o, n); close(); toast('Password cambiata'); render(); } catch(err) { toast(authMsg(err)); } });
+  'auth/network-request-failed':'Nessuna connessione a internet', 'auth/too-many-requests':'Troppi tentativi: riprova tra qualche minuto',
+  'auth/unauthorized-domain':'Questo indirizzo non è autorizzato per l\'accesso'})[c] || ('Errore: '+(err && err.message || err)); }
+function phraseSheet(title, text, onOk){
+  sheet(`<h3>${title}</h3><p class="small muted" style="margin:0">${text}</p>
+    <label class="f">Nuova frase segreta</label><input type="password" id="pN" autocomplete="new-password">
+    <label class="f">Ripetila</label><input type="password" id="pN2" autocomplete="new-password">
+    ${btnsRow(`<button class="btn pri" id="pS">${I('check')} Conferma</button><button class="btn ghost" data-close>Annulla</button>`)}`,
+  (el, close) => el.querySelector('#pS').onclick = async () => {
+    const n = el.querySelector('#pN').value; if (n.length < 8) { toast('Almeno 8 caratteri'); return; } if (n !== el.querySelector('#pN2').value) { toast('Le due frasi non coincidono'); return; }
+    try { await onOk(n); close(); render(); } catch(err) { toast(authMsg(err)); } });
 }
+function changePhraseSheet(){ phraseSheet('Cambia frase segreta', 'I dati online verranno cifrati di nuovo. Sugli altri dispositivi ti verrà chiesta la nuova frase.', async n => { await Sync.changePhrase(n); toast('Frase segreta cambiata'); }); }
+function overwriteCloud(){ phraseSheet('Ricomincia con questo dispositivo', 'I dati online saranno sostituiti da quelli di questo dispositivo e protetti con la nuova frase.', async n => { await Sync.overwrite(n); toast('Dati online sostituiti'); }); }
 function logoutSheet(){
   sheet(`<h3>Esci dall'account</h3><p class="muted" style="margin:0 0 6px">I dati online restano al sicuro. Cosa faccio con quelli su questo dispositivo?</p>
     <div style="display:grid;gap:10px;margin-top:16px"><button class="btn block" id="lK">Esci e tienili qui</button><button class="btn danger block" id="lW">Esci e cancellali da questo dispositivo</button><button class="btn ghost block" data-close>Annulla</button></div>`,
   (el, close) => { el.querySelector('#lK').onclick = async () => { await Sync.logout(); close(); render(); };
     el.querySelector('#lW').onclick = async () => { await Sync.logout(); localStorage.removeItem(KEY); localStorage.removeItem(META_KEY); S = defaults(); M = {t:{},h:{}}; close(); render(); toast('Dati rimossi da questo dispositivo'); }; });
 }
-function overwriteCloud(){ const p = prompt('Per proteggere i dati online con la password attuale, inseriscila:'); if (!p) return;
-  if (!confirm('I dati online saranno sostituiti da quelli di questo dispositivo. Continuare?')) return;
-  Sync.overwrite(p).then(() => { toast('Dati online sostituiti'); render(); }).catch(err => toast(authMsg(err))); }
 
 function setSet(k, v){ S.settings[k] = v; save(); if (k==='groupName' || typeof v==='boolean') render(); }
 function setSched(i, k, v){ S.settings.schedule[i][k] = v; save(); }
