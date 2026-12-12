@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f5d8a">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Gruppo di Servizio</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--muted:#66727f;--line:#e2e6eb;--pri:#2f5d8a;--pri2:#e7eff8;--ok:#2e7d4f;--okbg:#e5f4ea;--warn:#b26a00;--warnbg:#fff3df;--bad:#b3261e;--badbg:#fdeceb;}
+@media (prefers-color-scheme:dark){:root{--bg:#12161b;--card:#1c232b;--ink:#e8edf2;--muted:#9aa6b2;--line:#2c3540;--pri:#7fb0e0;--pri2:#203245;--ok:#6cc28f;--okbg:#1c3226;--warn:#f0b35a;--warnbg:#3a2c16;--bad:#f28b82;--badbg:#3b1f1d;}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+@media (prefers-color-scheme:dark){header{background:#203245}}
+header h1{font-size:18px;margin:0;flex:1}
+header button{background:none;border:0;color:#fff;font-size:22px;padding:4px 6px;cursor:pointer}
+main{max-width:760px;margin:0 auto;padding:12px 12px calc(90px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{flex:1;text-align:center;padding:8px 2px 6px;color:var(--muted);text-decoration:none;font-size:11px}
+nav.tabs a span{display:block;font-size:21px;line-height:1.2}
+nav.tabs a.on{color:var(--pri);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.card h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2 .r{margin-left:auto}
+.muted{color:var(--muted)}.small{font-size:13px}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .grow{flex:1;min-width:0}
+.row.click{cursor:pointer}
+.name{font-weight:600}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-pri{background:var(--pri2);color:var(--pri)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 13px;font:inherit;font-size:15px;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+@media (prefers-color-scheme:dark){.btn.pri{color:#0d1a26}}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn.danger{color:var(--bad)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:26px}
+.stat span{font-size:13px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:80px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:14px;cursor:pointer;background:var(--card);user-select:none}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+@media (prefers-color-scheme:dark){.chip.on{color:#0d1a26}}
+.att{display:flex;gap:6px}
+.att button{min-width:44px;padding:8px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:15px;cursor:pointer;color:var(--ink)}
+.att button.yes.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.att button.no.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.fam{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 2px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px;padding-top:16px}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.bars .b i{display:block;width:100%;max-width:34px;background:var(--pri);border-radius:5px 5px 0 0;min-height:2px}
+.bars .b em{font-style:normal;font-size:11px;color:var(--muted);margin-top:4px;white-space:nowrap}
+.bars .b small{font-size:11px;margin-bottom:2px}
+.meter{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--pri)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:18px}}
+.sheet h3{margin:0 0 6px;font-size:18px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d2733;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:14px;max-width:90vw}
+.empty{text-align:center;color:var(--muted);padding:18px 6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.seg a{flex:1;text-align:center;padding:8px;text-decoration:none;color:var(--ink);font-size:14px}
+.seg a.on{background:var(--pri);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;border-top:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:600;font-size:12px}
+.ico{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--pri2);color:var(--pri);font-weight:700;font-size:13px;flex:none}
+</style>
+</head>
+<body>
+<header><h1 id="title">Gruppo di Servizio</h1><button id="btnSettings" title="Impostazioni" aria-label="Impostazioni">⚙️</button></header>
+<main id="app"></main>
+<nav class="tabs" id="tabs">
+  <a href="#oggi" data-t="oggi"><span>🏠</span>Oggi</a>
+  <a href="#gruppo" data-t="gruppo"><span>👥</span>Gruppo</a>
+  <a href="#adunanze" data-t="adunanze"><span>✅</span>Adunanze</a>
+  <a href="#agenda" data-t="agenda"><span>📅</span>Agenda</a>
+  <a href="#rapporti" data-t="rapporti"><span>📝</span>Rapporti</a>
+  <a href="#statistiche" data-t="statistiche"><span>📊</span>Statistiche</a>
+</nav>
+<script>
+'use strict';
+/* =========================================================
+   Gruppo di Servizio — tutti i dati restano su questo dispositivo
+   (localStorage). Nessun server, nessun invio di dati.
+   ========================================================= */
+const KEY = 'gruppoServizio.v1';
+const APP_VERSION = '1.2';
+const DAYS = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+const MONTHS = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+const MONTHS_L = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const TYPES = {
+  visita:   {l:'Visita',            i:'🏡'},
+  ministero:{l:'Ministero insieme', i:'🚶'},
+  attivita: {l:'Attività di gruppo',i:'🤝'},
+  altro:    {l:'Altro',             i:'📌'}
+};
+const ALARMS = [[10080,'1 settimana prima'],[2880,'2 giorni prima'],[1440,'1 giorno prima'],[180,'3 ore prima'],[60,'1 ora prima'],[30,'30 minuti prima']];
+
+function defaults(){ return {
+  settings:{ groupName:'Gruppo di Servizio', leader:'', assistant:'',
+    schedule:[{day:4,time:'19:30',label:'Adunanza del giovedì'},{day:0,time:'17:00',label:'Adunanza della domenica'}],
+    visitDays:90, ministryDays:60, alarms:[1440,60], autoIcs:true, duration:60,
+    absentDays:14, lowAtt:70, reportDay:1, monthlyActivity:true, defTime:'17:00', noteTime:'09:00',
+    repStudi:true, repOre:true, repOreAll:false, repNote:true },
+  members:[], overrides:{}, meetings:{}, events:[], notes:[], reports:{}, lastBackup:null };
+}
+let S = load();
+function load(){ try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d) return Object.assign(defaults(), d, {settings:Object.assign(defaults().settings, d.settings||{})}); }catch(e){} return defaults(); }
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+
+/* ---------- utilità ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today = () => ymd(new Date());
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const addDays = (s,n) => { const d = parse(s); d.setDate(d.getDate()+n); return ymd(d); };
+const diffDays = (a,b) => Math.round((parse(b)-parse(a))/86400000);
+const fmtDate = s => { const d = parse(s); return DAYS[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MONTHS[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():''); };
+const ym = s => s.slice(0,7);
+const fmtMonth = k => { const [y,m] = k.split('-').map(Number); return MONTHS_L[m-1]+' '+y; };
+const prevMonth = k => { const [y,m] = k.split('-').map(Number); const d = new Date(y, m-2, 1); return d.getFullYear()+'-'+pad(d.getMonth()+1); };
+const nextMonth = k => { const [y,m] = k.split('-').map(Number); const d = new Date(y, m, 1); return d.getFullYear()+'-'+pad(d.getMonth()+1); };
+const ago = n => n==null ? 'mai' : n===0 ? 'oggi' : n===1 ? 'ieri' : n+' giorni fa';
+const initials = m => ((m.nome||'')[0]||'') + ((m.cognome||'')[0]||'');
+const full = m => m ? (m.nome+' '+m.cognome).trim() : '(rimosso)';
+const mById = id => S.members.find(m => m.id===id);
+const active = () => S.members.filter(m => m.attivo!==false).sort((a,b) => a.cognome.localeCompare(b.cognome) || a.nome.localeCompare(b.nome));
+const families = () => { const f = {}; active().forEach(m => (f[m.cognome] = f[m.cognome] || []).push(m)); return f; };
+function toast(t){ const el = document.createElement('div'); el.className='toast'; el.textContent=t; document.body.appendChild(el); setTimeout(()=>el.remove(), 2600); }
+
+/* ---------- adunanze: calendario con eventuali modifiche ---------- */
+function scheduledBetween(from, to){ // date incluse, restituisce [{key,date,time,label,special,cancelled}]
+  const out = [];
+  for (let d = from; d <= to; d = addDays(d,1)) {
+    const wd = parse(d).getDay();
+    S.settings.schedule.forEach((s,i) => { if (s.day===wd) {
+      const key = d+'#'+i; const o = S.overrides[key];
+      out.push(Object.assign({key, date:d, time:s.time, label:s.label, special:false, cancelled:false}, o||{}));
+    }});
+  }
+  Object.entries(S.overrides).forEach(([k,o]) => { if (k.startsWith('x:') && o.date>=from && o.date<=to) out.push(Object.assign({key:k, special:true}, o)); });
+  return out.sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time));
+}
+function nextMeetings(n){ return scheduledBetween(today(), addDays(today(), 35)).filter(m => !m.cancelled).slice(0,n); }
+function pastMeetings(days){ return scheduledBetween(addDays(today(),-days), today()).filter(m => !m.cancelled); }
+
+/* ---------- calcoli per persona ---------- */
+function lastEvent(memberId, type){
+  let best = null;
+  S.events.forEach(e => { if (e.type===type && e.done && e.memberIds.includes(memberId) && (!best || e.date>best)) best = e.date; });
+  return best;
+}
+function lastVisitFamily(fam){ let b=null; fam.forEach(m => { const d = lastEvent(m.id,'visita'); if (d && (!b||d>b)) b=d; }); return b; }
+function attendance(memberId, days){
+  let tot=0, pres=0;
+  Object.values(S.meetings).forEach(r => { if (r.date >= addDays(today(),-days) && r.date<=today() && r.att && r.att[memberId]) { tot++; if (r.att[memberId]==='p') pres++; } });
+  return {tot, pres, pct: tot ? Math.round(pres*100/tot) : null};
+}
+function openNotes(memberId){ return S.notes.filter(n => n.memberId===memberId && n.kind!=='nota' && !n.done); }
+
+/* ---------- calendario (.ics + Google) ---------- */
+function icsEsc(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
+function icsDT(date,time){ return date.replace(/-/g,'')+'T'+(time||'09:00').replace(':','')+'00'; }
+function endOf(e){ const [h,mi] = (e.time||'09:00').split(':').map(Number); const d = parse(e.date); d.setHours(h, mi + (e.duration||S.settings.duration)); return {date:ymd(d), time:pad(d.getHours())+':'+pad(d.getMinutes())}; }
+function eventTitle(e){ const names = e.memberIds.map(id => full(mById(id))); return (TYPES[e.type]||TYPES.altro).l + (e.title ? ': '+e.title : '') + (names.length && e.type!=='attivita' ? ' – '+names.join(', ') : ''); }
+function icsFor(list){
+  const now = new Date(); const stamp = now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'+pad(now.getUTCHours())+pad(now.getUTCMinutes())+pad(now.getUTCSeconds())+'Z';
+  const L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Gruppo di Servizio//IT','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  list.forEach(e => { const en = endOf(e);
+    L.push('BEGIN:VEVENT','UID:'+e.id+'@gruppo-servizio','DTSTAMP:'+stamp,'DTSTART:'+icsDT(e.date,e.time),'DTEND:'+icsDT(en.date,en.time),'SUMMARY:'+icsEsc(eventTitle(e)));
+    if (e.place) L.push('LOCATION:'+icsEsc(e.place));
+    if (e.text) L.push('DESCRIPTION:'+icsEsc(e.text));
+    (e.alarms||S.settings.alarms).forEach(a => L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(eventTitle(e)),'TRIGGER:-PT'+a+'M','END:VALARM'));
+    L.push('END:VEVENT'); });
+  L.push('END:VCALENDAR'); return L.join('\r\n');
+}
+function downloadFile(name, content, type){ const blob = new Blob([content], {type}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+function addToCalendar(e){ downloadFile('appuntamento-'+e.date+'.ics', icsFor([e]), 'text/calendar'); e.inCal = true; save(); }
+function gcalLink(e){ const en = endOf(e); return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(eventTitle(e))+'&dates='+icsDT(e.date,e.time)+'/'+icsDT(en.date,en.time)+'&details='+encodeURIComponent(e.text||'')+'&location='+encodeURIComponent(e.place||''); }
+
+/* ---------- foglio modale ---------- */
+function sheet(html, onReady){
+  const bg = document.createElement('div'); bg.className='sheet-bg';
+  bg.innerHTML = '<div class="sheet">'+html+'</div>';
+  bg.addEventListener('click', ev => { if (ev.target===bg) close(); });
+  function close(){ bg.remove(); }
+  document.body.appendChild(bg);
+  bg.querySelectorAll('[data-close]').forEach(b => b.onclick = close);
+  onReady && onReady(bg.querySelector('.sheet'), close);
+  return close;
+}
+function chipsPicker(container, selected, multi){
+  container.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    const id = c.dataset.id;
+    if (!multi) { container.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); selected.clear(); }
+    if (selected.has(id)) { selected.delete(id); c.classList.remove('on'); } else { selected.add(id); c.classList.add('on'); }
+  });
+}
+function memberChips(selected){ return '<div class="chips">'+active().map(m => '<span class="chip'+(selected.has(m.id)?' on':'')+'" data-id="'+m.id+'">'+esc(full(m))+'</span>').join('')+'</div>'; }
+
+/* ---------- form appuntamento / registrazione ---------- */
+function eventForm(ev, preset){
+  const e = ev ? Object.assign({}, ev) : Object.assign({id:uid(), type:'visita', memberIds:[], date:today(), time:S.settings.defTime, duration:S.settings.duration, place:'', text:'', title:'', done:false, alarms:S.settings.alarms.slice()}, preset||{});
+  const sel = new Set(e.memberIds); const al = new Set((e.alarms||[]).map(String));
+  const isNew = !ev;
+  sheet(`<h3>${isNew?'Nuovo appuntamento':'Modifica'}</h3>
+    <label>Tipo</label><div class="chips" id="fType">${Object.entries(TYPES).map(([k,t])=>`<span class="chip${k===e.type?' on':''}" data-id="${k}">${t.i} ${t.l}</span>`).join('')}</div>
+    <div id="fTitleBox"><label>Titolo (facoltativo)</label><input id="fTitle" value="${esc(e.title)}" placeholder="es. Uscita di gruppo e merenda"></div>
+    <label>Con chi <span class="small">(tocca una famiglia per selezionarla tutta)</span></label>
+    <div class="chips" style="margin-bottom:6px">${Object.keys(families()).map(f=>`<span class="chip" data-fam="${esc(f)}">👪 ${esc(f)}</span>`).join('')}</div>
+    <div id="fMem">${memberChips(sel)}</div>
+    <div class="grid2"><div><label>Data</label><input type="date" id="fDate" value="${e.date}"></div><div><label>Ora</label><input type="time" id="fTime" value="${e.time}"></div></div>
+    <div class="grid2"><div><label>Durata (minuti)</label><input type="number" id="fDur" value="${e.duration}" min="10" step="5"></div><div><label>Luogo</label><input id="fPlace" value="${esc(e.place)}"></div></div>
+    <label>Appunti / necessità emerse</label><textarea id="fText">${esc(e.text)}</textarea>
+    <label>Promemoria sul calendario</label><div class="chips" id="fAl">${ALARMS.map(([v,l])=>`<span class="chip${al.has(String(v))?' on':''}" data-id="${v}">${l}</span>`).join('')}</div>
+    <label><input type="checkbox" id="fDone" style="width:auto" ${e.done?'checked':''}> Già svolto (registra solo, senza appuntamento)</label>
+    <div class="btns" style="margin-top:14px"><button class="btn pri" id="fSave">Salva</button><button class="btn" data-close>Annulla</button>${isNew?'':'<button class="btn danger" id="fDel">Elimina</button>'}</div>`,
+  (el, close) => {
+    const type = new Set([e.type]); chipsPicker(el.querySelector('#fType'), type, false);
+    chipsPicker(el.querySelector('#fMem'), sel, true); chipsPicker(el.querySelector('#fAl'), al, true);
+    el.querySelectorAll('[data-fam]').forEach(c => c.onclick = () => { families()[c.dataset.fam].forEach(m => sel.add(m.id)); el.querySelector('#fMem').innerHTML = memberChips(sel); chipsPicker(el.querySelector('#fMem'), sel, true); });
+    const dd = el.querySelector('#fDate'), done = el.querySelector('#fDone');
+    dd.onchange = () => { if (dd.value < today()) done.checked = true; };
+    el.querySelector('#fSave').onclick = () => {
+      Object.assign(e, { type:[...type][0]||'altro', memberIds:[...sel], date:dd.value||today(), time:el.querySelector('#fTime').value||'09:00',
+        duration:+el.querySelector('#fDur').value||60, place:el.querySelector('#fPlace').value.trim(), text:el.querySelector('#fText').value.trim(),
+        title:el.querySelector('#fTitle').value.trim(), done:done.checked, alarms:[...al].map(Number).sort((a,b)=>b-a) });
+      if (!e.memberIds.length && e.type!=='attivita' && e.type!=='altro') { toast('Scegli almeno una persona'); return; }
+      const i = S.events.findIndex(x => x.id===e.id); if (i>=0) S.events[i]=e; else S.events.push(e);
+      const future = (e.date+' '+e.time) >= (today()+' '+new Date().toTimeString().slice(0,5));
+      save(); close();
+      if (!e.done && future && S.settings.autoIcs && (isNew || ev.date!==e.date || ev.time!==e.time)) { addToCalendar(e); toast('Salvato. Apri il file per aggiungerlo al calendario.'); }
+      else toast('Salvato');
+      render();
+    };
+    const del = el.querySelector('#fDel'); if (del) del.onclick = () => { if (confirm('Eliminare questo appuntamento?')) { S.events = S.events.filter(x => x.id!==e.id); save(); close(); render(); } };
+  });
+}
+function eventSheet(e){
+  sheet(`<h3>${TYPES[e.type].i} ${esc(eventTitle(e))}</h3>
+    <p class="muted">${fmtDate(e.date)} alle ${e.time}${e.place?' · '+esc(e.place):''}</p>
+    ${e.text?'<p style="white-space:pre-wrap">'+esc(e.text)+'</p>':''}
+    <p>${e.done?'<span class="pill p-ok">Svolto</span>':'<span class="pill p-pri">In programma</span>'} ${e.inCal?'<span class="pill p-ok">Nel calendario</span>':''}</p>
+    <div class="btns">
+      ${e.done?'':'<button class="btn pri" id="eDone">✔ Segna come svolto</button>'}
+      <button class="btn" id="eIcs">📅 Aggiungi al calendario</button>
+      <a class="btn" target="_blank" rel="noopener" href="${gcalLink(e)}">Google Calendar</a>
+      <button class="btn" id="eEdit">Modifica</button><button class="btn" data-close>Chiudi</button></div>`,
+  (el, close) => {
+    const d = el.querySelector('#eDone'); if (d) d.onclick = () => { const note = prompt('Com\'è andata? Necessità emerse (facoltativo):', e.text||''); if (note!==null) e.text = note.trim(); e.done = true; save(); close(); render(); toast('Registrato'); };
+    el.querySelector('#eIcs').onclick = () => { addToCalendar(e); toast('Apri il file scaricato per aggiungerlo'); };
+    el.querySelector('#eEdit').onclick = () => { close(); eventForm(e); };
+  });
+}
+function noteForm(memberId, n){
+  const x = n ? Object.assign({}, n) : {id:uid(), memberId, date:today(), kind:'nota', text:'', due:'', done:false};
+  sheet(`<h3>${n?'Modifica':'Nuova'} nota · ${esc(full(mById(memberId)))}</h3>
+    <label>Tipo</label><div class="chips" id="nKind">${[['nota','📝 Appunto'],['necessita','🙏 Necessità'],['promemoria','⏰ Promemoria']].map(([k,l])=>`<span class="chip${x.kind===k?' on':''}" data-id="${k}">${l}</span>`).join('')}</div>
+    <label>Testo</label><textarea id="nText">${esc(x.text)}</textarea>
+    <label>Scadenza (per promemoria, facoltativa)</label><input type="date" id="nDue" value="${x.due||''}">
+    <div class="btns" style="margin-top:14px"><button class="btn pri" id="nSave">Salva</button><button class="btn" data-close>Annulla</button>${n?'<button class="btn danger" id="nDel">Elimina</button>':''}</div>`,
+  (el, close) => {
+    const k = new Set([x.kind]); chipsPicker(el.querySelector('#nKind'), k, false);
+    el.querySelector('#nSave').onclick = () => {
+      x.kind = [...k][0]||'nota'; x.text = el.querySelector('#nText').value.trim(); x.due = el.querySelector('#nDue').value;
+      if (!x.text) { toast('Scrivi qualcosa'); return; }
+      const i = S.notes.findIndex(y => y.id===x.id); if (i>=0) S.notes[i]=x; else S.notes.push(x);
+      save(); close(); render();
+      if (x.due && x.due>=today() && S.settings.autoIcs && (!n || n.due!==x.due)) {
+        addToCalendar({id:x.id, type:'altro', title:'Promemoria '+full(mById(memberId))+': '+x.text.slice(0,60), memberIds:[], date:x.due, time:S.settings.noteTime, duration:15, text:x.text, alarms:[0]});
+        toast('Promemoria aggiunto: apri il file per salvarlo nel calendario');
+      }
+    };
+    const d = el.querySelector('#nDel'); if (d) d.onclick = () => { S.notes = S.notes.filter(y => y.id!==x.id); save(); close(); render(); };
+  });
+}
+function memberForm(m){
+  const x = m ? Object.assign({}, m) : {id:uid(), nome:'', cognome:'', ruolo:'', telefono:'', indirizzo:'', pioniere:'', attivo:true};
+  sheet(`<h3>${m?'Modifica persona':'Nuova persona'}</h3>
+    <div class="grid2"><div><label>Nome</label><input id="mN" value="${esc(x.nome)}"></div><div><label>Cognome (= famiglia)</label><input id="mC" value="${esc(x.cognome)}"></div></div>
+    <div class="grid2"><div><label>Telefono</label><input id="mT" type="tel" value="${esc(x.telefono)}"></div><div><label>Ruolo nel gruppo</label><input id="mR" value="${esc(x.ruolo)}" placeholder="es. assistente"></div></div>
+    <label>Indirizzo</label><input id="mI" value="${esc(x.indirizzo)}">
+    <label>Servizio a tempo pieno</label><select id="mP">${[['','—'],['ausiliario','Pioniere ausiliario'],['regolare','Pioniere regolare']].map(([v,l])=>`<option value="${v}"${x.pioniere===v?' selected':''}>${l}</option>`).join('')}</select>
+    <label><input type="checkbox" id="mA" style="width:auto" ${x.attivo!==false?'checked':''}> Fa parte del gruppo (togli la spunta se si trasferisce: lo storico resta)</label>
+    <div class="btns" style="margin-top:14px"><button class="btn pri" id="mS">Salva</button><button class="btn" data-close>Annulla</button></div>`,
+  (el, close) => el.querySelector('#mS').onclick = () => {
+    Object.assign(x, {nome:el.querySelector('#mN').value.trim(), cognome:el.querySelector('#mC').value.trim(), telefono:el.querySelector('#mT').value.trim(), ruolo:el.querySelector('#mR').value.trim(), indirizzo:el.querySelector('#mI').value.trim(), pioniere:el.querySelector('#mP').value, attivo:el.querySelector('#mA').checked});
+    if (!x.nome && !x.cognome) { toast('Inserisci nome e cognome'); return; }
+    const i = S.members.findIndex(y => y.id===x.id); if (i>=0) S.members[i]=x; else S.members.push(x);
+    save(); close(); render();
+  });
+}
+
+/* =================== SCHERMATE =================== */
+const V = {};
+
+V.oggi = () => {
+  if (!S.members.length) return `<div class="card"><h2>Benvenuto 👋</h2><p>Per iniziare inserisci le persone del tuo gruppo. Puoi incollare l'elenco (una persona per riga, <b>Cognome Nome</b>). I dati restano solo su questo dispositivo.</p>
+    <div class="btns"><button class="btn pri" onclick="importSheet()">Incolla l'elenco</button><button class="btn" onclick="memberForm()">Aggiungi una persona</button><button class="btn" onclick="loadDemo()">Prova con dati di esempio</button><button class="btn" onclick="restoreBackup()">Ripristina un backup</button></div></div>`;
+  const t = today(); const now = new Date().toTimeString().slice(0,5);
+  const nm = nextMeetings(1)[0];
+  const upcoming = S.events.filter(e => !e.done && e.date>=t).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const toConfirm = S.events.filter(e => !e.done && (e.date<t || (e.date===t && e.time<now)));
+  // assenti da contattare (ultimi 14 giorni)
+  const absent = [];
+  Object.values(S.meetings).filter(r => r.date>=addDays(t,-S.settings.absentDays)).forEach(r => Object.entries(r.att||{}).forEach(([id,v]) => { if (v==='a' && !(r.follow||{})[id] && mById(id)) absent.push({r, m:mById(id)}); }));
+  const fams = families(); const visitDue = Object.entries(fams).map(([f,ms]) => ({f, ms, d:lastVisitFamily(ms)})).filter(x => !x.d || diffDays(x.d,t) >= S.settings.visitDays).sort((a,b)=>(a.d||'').localeCompare(b.d||''));
+  const minDue = active().map(m => ({m, d:lastEvent(m.id,'ministero')})).filter(x => !x.d || diffDays(x.d,t) >= S.settings.ministryDays).sort((a,b)=>(a.d||'').localeCompare(b.d||''));
+  const month = ym(t); const actThisMonth = S.events.some(e => e.type==='attivita' && ym(e.date)===month);
+  const lastM = prevMonth(month); const rep = S.reports[lastM]||{}; const missing = active().filter(m => !rep[m.id] || rep[m.id].p==null);
+  const reminders = S.notes.filter(n => n.kind==='promemoria' && !n.done && (!n.due || n.due<=addDays(t,7))).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
+  const needs = S.notes.filter(n => n.kind==='necessita' && !n.done);
+  let h = '';
+  h += `<div class="card"><h2>📍 Prossima adunanza</h2>${nm ? `<div class="name">${esc(nm.label)}${nm.special?' <span class="pill p-warn">variata</span>':''}</div><div class="muted">${fmtDate(nm.date)} alle ${nm.time}${nm.note?' · '+esc(nm.note):''}</div>` : '<div class="muted">Nessuna nelle prossime settimane</div>'}
+    <div class="btns" style="margin-top:10px"><a class="btn sm" href="#adunanze">Segna presenze</a></div></div>`;
+  h += `<div class="btns" style="margin-bottom:12px"><button class="btn pri" onclick="eventForm()">＋ Appuntamento</button><button class="btn" onclick="eventForm(null,{type:'visita',done:true,date:today()})">Registra visita fatta</button><button class="btn" onclick="eventForm(null,{type:'ministero',done:true,date:today()})">Registra uscita fatta</button></div>`;
+  if (toConfirm.length) h += `<div class="card"><h2>❓ Svolti? Conferma</h2>${toConfirm.map(evRow).join('')}</div>`;
+  h += `<div class="card"><h2>📅 In programma <a class="r btn sm" href="#agenda">Tutto</a></h2>${upcoming.length ? upcoming.slice(0,5).map(evRow).join('') : '<div class="empty">Nessun appuntamento in programma</div>'}</div>`;
+  if (absent.length) h += `<div class="card"><h2>📞 Assenti da sentire <span class="pill p-bad">${absent.length}</span></h2>${absent.map(({r,m}) => `<div class="row"><div class="ico">${esc(initials(m))}</div><div class="grow"><div class="name">${esc(full(m))}</div><div class="small muted">assente ${fmtDate(r.date)}</div></div>${m.telefono?`<a class="btn sm" href="tel:${esc(m.telefono)}">📞</a>`:''}<button class="btn sm" onclick="followUp('${r.key}','${m.id}')">Sentito ✔</button></div>`).join('')}</div>`;
+  if (reminders.length || needs.length) h += `<div class="card"><h2>⏰ Promemoria e necessità</h2>${reminders.concat(needs).map(noteRow).join('')}</div>`;
+  if (!actThisMonth && S.settings.monthlyActivity) h += `<div class="card"><h2>🤝 Attività di gruppo di ${MONTHS_L[new Date().getMonth()]}</h2><p class="muted" style="margin:0 0 10px">Non hai ancora programmato l'attività del mese.</p><button class="btn sm pri" onclick="eventForm(null,{type:'attivita',memberIds:active().map(m=>m.id)})">Programmala</button></div>`;
+  if (missing.length && new Date().getDate() >= S.settings.reportDay) h += `<div class="card"><h2>📝 Rapporti di ${fmtMonth(lastM)}</h2><p style="margin:0 0 10px">Mancano <b>${missing.length}</b> rapporti su ${active().length}.</p><a class="btn sm pri" href="#rapporti/${lastM}">Raccogli i rapporti</a></div>`;
+  h += `<div class="card"><h2>🏡 Famiglie da visitare <span class="pill p-warn">${visitDue.length}</span></h2>${visitDue.length ? visitDue.slice(0,6).map(x => `<div class="row click" onclick="eventForm(null,{type:'visita',memberIds:${esc(JSON.stringify(x.ms.map(m=>m.id)))}})"><div class="ico">👪</div><div class="grow"><div class="name">${esc(x.f)}</div><div class="small muted">${x.ms.map(m=>esc(m.nome)).join(', ')}</div></div><span class="pill ${x.d?'p-warn':'p-bad'}">${x.d?ago(diffDays(x.d,t)):'mai visitata'}</span></div>`).join('') : '<div class="empty">Tutte visitate negli ultimi '+S.settings.visitDays+' giorni 👍</div>'}</div>`;
+  h += `<div class="card"><h2>🚶 Da invitare nel ministero <span class="pill p-warn">${minDue.length}</span></h2>${minDue.length ? minDue.slice(0,6).map(x => `<div class="row click" onclick="eventForm(null,{type:'ministero',memberIds:['${x.m.id}']})"><div class="ico">${esc(initials(x.m))}</div><div class="grow name">${esc(full(x.m))}</div><span class="pill ${x.d?'p-warn':'p-bad'}">${x.d?ago(diffDays(x.d,t)):'mai'}</span></div>`).join('') : '<div class="empty">Sei uscito con tutti negli ultimi '+S.settings.ministryDays+' giorni 👍</div>'}</div>`;
+  if (!S.lastBackup || diffDays(S.lastBackup.slice(0,10), t) > 14) h += `<div class="card" style="border-color:var(--warn)"><h2>💾 Fai un backup</h2><p class="small" style="margin:0 0 10px">I dati sono solo su questo dispositivo. ${S.lastBackup?'Ultimo backup '+ago(diffDays(S.lastBackup.slice(0,10),t))+'.':'Non hai mai fatto un backup.'}</p><button class="btn sm pri" onclick="doBackup()">Scarica backup</button></div>`;
+  return h;
+};
+function evRow(e){ const ty = TYPES[e.type]||TYPES.altro; return `<div class="row click" onclick="eventSheet(S.events.find(x=>x.id==='${e.id}'))"><div class="ico">${ty.i}</div><div class="grow"><div class="name">${esc(eventTitle(e))}</div><div class="small muted">${fmtDate(e.date)} · ${e.time}${e.place?' · '+esc(e.place):''}</div></div>${e.done?'<span class="pill p-ok">svolto</span>':e.inCal?'<span class="pill p-pri">📅</span>':''}</div>`; }
+function noteRow(n){ const m = mById(n.memberId); const lab = {nota:'📝',necessita:'🙏',promemoria:'⏰'}[n.kind]; const late = n.due && n.due<today();
+  return `<div class="row"><div class="ico">${lab}</div><div class="grow click" onclick="noteForm('${n.memberId}', S.notes.find(x=>x.id==='${n.id}'))"><div class="name">${esc(full(m))}</div><div class="small" style="white-space:pre-wrap">${esc(n.text)}</div><div class="small muted">${fmtDate(n.date)}${n.due?' · entro '+fmtDate(n.due):''}</div></div>${late?'<span class="pill p-bad">scaduto</span>':''}${n.kind!=='nota'?`<button class="btn sm" onclick="toggleNote('${n.id}')">${n.done?'Riapri':'Fatto ✔'}</button>`:''}</div>`; }
+function toggleNote(id){ const n = S.notes.find(x=>x.id===id); n.done = !n.done; save(); render(); }
+function followUp(key, id){ const r = S.meetings[key]; const note = prompt('Come sta? (facoltativo)'); if (note===null) return; r.follow = r.follow||{}; r.follow[id] = {date:today(), note:note.trim()}; if (note.trim()) S.notes.push({id:uid(), memberId:id, date:today(), kind:'nota', text:'Assente il '+fmtDate(r.date)+': '+note.trim()}); save(); render(); }
+
+V.gruppo = (arg) => {
+  if (arg) return memberView(arg);
+  const t = today(); const fams = families();
+  let h = `<div class="btns" style="margin-bottom:12px"><button class="btn pri" onclick="memberForm()">＋ Persona</button><button class="btn" onclick="importSheet()">Incolla elenco</button></div>`;
+  h += `<div class="card"><h2>👥 ${active().length} persone · ${Object.keys(fams).length} famiglie</h2>`;
+  Object.entries(fams).forEach(([f, ms]) => {
+    const lv = lastVisitFamily(ms);
+    h += `<div class="fam">${esc(f)} · visita: ${lv?ago(diffDays(lv,t)):'mai'}</div>`;
+    ms.forEach(m => { const lm = lastEvent(m.id,'ministero'); const a = attendance(m.id, 90); const on = openNotes(m.id).length;
+      h += `<div class="row click" onclick="location.hash='#gruppo/${m.id}'"><div class="ico">${esc(initials(m))}</div><div class="grow"><div class="name">${esc(full(m))} ${m.ruolo?'<span class="pill p-pri">'+esc(m.ruolo)+'</span>':''}${m.pioniere?' <span class="pill p-ok">pioniere '+m.pioniere+'</span>':''}</div><div class="small muted">ministero insieme: ${lm?ago(diffDays(lm,t)):'mai'} · presenze 3 mesi: ${a.pct==null?'—':a.pct+'%'}</div></div>${on?'<span class="pill p-warn">'+on+'</span>':''}<span class="muted">›</span></div>`; });
+  });
+  const ex = S.members.filter(m => m.attivo===false);
+  if (ex.length) h += `<div class="fam">Non più nel gruppo</div>`+ex.map(m => `<div class="row click" onclick="location.hash='#gruppo/${m.id}'"><div class="grow muted">${esc(full(m))}</div></div>`).join('');
+  return h + '</div>';
+};
+function memberView(id){
+  const m = mById(id); if (!m) return '<div class="empty">Persona non trovata</div>';
+  const t = today(); const lv = lastEvent(id,'visita'), lm = lastEvent(id,'ministero'); const a = attendance(id, 90);
+  const evs = S.events.filter(e => e.memberIds.includes(id)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  const notes = S.notes.filter(n => n.memberId===id).sort((a,b)=>b.date.localeCompare(a.date));
+  let months = []; let k = prevMonth(ym(t)); for (let i=0;i<12;i++){ months.push(k); k = prevMonth(k); }
+  const absences = Object.values(S.meetings).filter(r => r.att && r.att[id]==='a').sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+  return `<a href="#gruppo" class="btn sm" style="margin-bottom:10px">‹ Gruppo</a>
+  <div class="card"><h2><span class="ico">${esc(initials(m))}</span> ${esc(full(m))}<button class="r btn sm" onclick="memberForm(mById('${id}'))">Modifica</button></h2>
+    <div class="small muted">${[m.ruolo, m.pioniere?'pioniere '+m.pioniere:'', m.indirizzo].filter(Boolean).map(esc).join(' · ')}</div>
+    ${m.telefono?`<div class="btns" style="margin-top:8px"><a class="btn sm" href="tel:${esc(m.telefono)}">📞 Chiama</a><a class="btn sm" href="https://wa.me/${esc(m.telefono.replace(/[^0-9]/g,'').replace(/^(?!39)(3\d{8,9})$/,'39$1'))}" target="_blank" rel="noopener">💬 WhatsApp</a></div>`:''}</div>
+  <div class="stats" style="margin-bottom:12px">
+    <div class="stat"><b>${lv?diffDays(lv,t):'—'}</b><span>giorni dall'ultima visita</span></div>
+    <div class="stat"><b>${lm?diffDays(lm,t):'—'}</b><span>giorni dall'ultima uscita insieme</span></div>
+    <div class="stat"><b>${a.pct==null?'—':a.pct+'%'}</b><span>presenze ultimi 3 mesi (${a.pres}/${a.tot})</span></div></div>
+  <div class="btns" style="margin-bottom:12px"><button class="btn pri" onclick="eventForm(null,{type:'visita',memberIds:['${id}']})">🏡 Visita</button><button class="btn pri" onclick="eventForm(null,{type:'ministero',memberIds:['${id}']})">🚶 Ministero</button><button class="btn" onclick="noteForm('${id}')">📝 Nota</button></div>
+  <div class="card"><h2>📝 Appunti, necessità, promemoria</h2>${notes.length?notes.map(noteRow).join(''):'<div class="empty">Nessun appunto</div>'}</div>
+  <div class="card"><h2>🗂 Storico incontri</h2>${evs.length?evs.slice(0,15).map(evRow).join(''):'<div class="empty">Ancora nulla</div>'}</div>
+  ${absences.length?`<div class="card"><h2>❌ Ultime assenze</h2>${absences.map(r=>`<div class="row"><div class="grow">${fmtDate(r.date)} · ${esc(r.label)}</div>${(r.follow||{})[id]?'<span class="pill p-ok">sentito</span>':'<span class="pill p-bad">da sentire</span>'}</div>`).join('')}</div>`:''}
+  <div class="card"><h2>📊 Rapporti ultimi 12 mesi</h2><table><tr><th>Mese</th><th>Partecipato</th><th>Studi</th><th>Ore</th></tr>${months.map(k => { const r = (S.reports[k]||{})[id]; return `<tr><td>${fmtMonth(k)}</td><td>${!r||r.p==null?'<span class="muted">—</span>':r.p?'<span class="pill p-ok">Sì</span>':'<span class="pill p-bad">No</span>'}</td><td>${r&&r.s?r.s:''}</td><td>${r&&r.h?r.h:''}</td></tr>`; }).join('')}</table></div>`;
+}
+
+V.adunanze = (arg) => {
+  const list = pastMeetings(60).reverse();
+  const key = arg ? decodeURIComponent(arg) : (list[0]||{}).key;
+  let h = `<div class="card"><h2>🗓 Prossime adunanze<button class="r btn sm" onclick="specialMeeting()">＋ Evento speciale</button></h2>${scheduledBetween(addDays(today(),1), addDays(today(),28)).map(m => `<div class="row"><div class="grow"><div class="${m.cancelled?'muted':'name'}" style="${m.cancelled?'text-decoration:line-through':''}">${esc(m.label)}</div><div class="small muted">${fmtDate(m.date)} · ${m.time}${m.note?' · '+esc(m.note):''}</div></div>${m.special?'<span class="pill p-warn">variata</span>':''}<button class="btn sm" onclick="editMeeting('${m.key}')">Modifica</button></div>`).join('')||'<div class="empty">Nessuna</div>'}</div>`;
+  if (!active().length) return h + '<div class="empty">Aggiungi prima le persone del gruppo.</div>';
+  if (!key) return h + '<div class="empty">Nessuna adunanza passata da registrare.</div>';
+  const meta = list.find(m => m.key===key) || S.meetings[key];
+  if (!meta) return h + '<div class="empty">Adunanza non trovata</div>';
+  const r = S.meetings[key] || {key, date:meta.date, time:meta.time, label:meta.label, att:{}, follow:{}};
+  const fams = families(); const pres = Object.values(r.att).filter(v=>v==='p').length, abs = Object.values(r.att).filter(v=>v==='a').length;
+  h += `<div class="card"><h2>✅ Presenze</h2><select id="selMeet" onchange="location.hash='#adunanze/'+encodeURIComponent(this.value)">${list.map(m => `<option value="${m.key}"${m.key===key?' selected':''}>${fmtDate(m.date)} · ${esc(m.label)}${S.meetings[m.key]?' ✔':''}</option>`).join('')}</select>
+    <div class="btns" style="margin:10px 0"><button class="btn sm" onclick="allPresent('${key}')">Tutti presenti</button><span class="pill p-ok">${pres} presenti</span><span class="pill p-bad">${abs} assenti</span><span class="pill p-pri">${active().length-pres-abs} da segnare</span></div>`;
+  Object.entries(fams).forEach(([f, ms]) => { h += `<div class="fam">${esc(f)}</div>`; ms.forEach(m => { const v = r.att[m.id];
+    h += `<div class="row"><div class="grow name">${esc(full(m))}</div>${v==='a'?((r.follow||{})[m.id]?'<span class="pill p-ok">sentito</span>':`<button class="btn sm" onclick="followUp('${key}','${m.id}')">Sentito?</button>`):''}<div class="att"><button class="yes${v==='p'?' on':''}" onclick="mark('${key}','${m.id}','p')">✓</button><button class="no${v==='a'?' on':''}" onclick="mark('${key}','${m.id}','a')">✗</button></div></div>`; }); });
+  return h + '</div>';
+};
+function ensureMeeting(key){ if (!S.meetings[key]) { const m = pastMeetings(60).find(x => x.key===key); S.meetings[key] = {key, date:m.date, time:m.time, label:m.label, att:{}, follow:{}}; } return S.meetings[key]; }
+function mark(key, id, v){ const r = ensureMeeting(key); r.att[id] = r.att[id]===v ? undefined : v; if (!r.att[id]) delete r.att[id]; save(); render(); }
+function allPresent(key){ const r = ensureMeeting(key); active().forEach(m => { if (!r.att[m.id]) r.att[m.id]='p'; }); save(); render(); }
+function editMeeting(key){
+  const m = scheduledBetween(addDays(today(),-7), addDays(today(),60)).find(x => x.key===key); if (!m) return;
+  sheet(`<h3>Modifica adunanza</h3><p class="muted">Per eventi speciali (assemblee, visite, commemorazione…)</p>
+    <label>Titolo</label><input id="oL" value="${esc(m.label)}">
+    <div class="grid2"><div><label>Data</label><input type="date" id="oD" value="${m.date}"></div><div><label>Ora</label><input type="time" id="oT" value="${m.time}"></div></div>
+    <label>Nota</label><input id="oN" value="${esc(m.note||'')}" placeholder="es. assemblea di circoscrizione">
+    <label><input type="checkbox" id="oC" style="width:auto" ${m.cancelled?'checked':''}> Annullata questa settimana</label>
+    <div class="btns" style="margin-top:14px"><button class="btn pri" id="oS">Salva</button><button class="btn" id="oR">Ripristina orario normale</button><button class="btn" data-close>Chiudi</button></div>`,
+  (el, close) => {
+    el.querySelector('#oS').onclick = () => { S.overrides[key] = Object.assign(S.overrides[key]||{}, {label:el.querySelector('#oL').value, date:el.querySelector('#oD').value, time:el.querySelector('#oT').value, note:el.querySelector('#oN').value, cancelled:el.querySelector('#oC').checked, special:true}); save(); close(); render(); };
+    el.querySelector('#oR').onclick = () => { delete S.overrides[key]; save(); close(); render(); };
+  });
+}
+function specialMeeting(){
+  sheet(`<h3>Evento speciale</h3><label>Titolo</label><input id="xL" placeholder="es. Assemblea">
+    <div class="grid2"><div><label>Data</label><input type="date" id="xD" value="${today()}"></div><div><label>Ora</label><input type="time" id="xT" value="10:00"></div></div>
+    <label>Nota</label><input id="xN"><div class="btns" style="margin-top:14px"><button class="btn pri" id="xS">Salva</button><button class="btn" data-close>Annulla</button></div>`,
+  (el, close) => el.querySelector('#xS').onclick = () => { S.overrides['x:'+uid()] = {label:el.querySelector('#xL').value||'Evento speciale', date:el.querySelector('#xD').value, time:el.querySelector('#xT').value, note:el.querySelector('#xN').value, cancelled:false}; save(); close(); render(); });
+}
+
+V.agenda = (arg) => {
+  const tab = arg || 'prossimi'; const t = today();
+  let list = tab==='prossimi' ? S.events.filter(e => !e.done && e.date>=t).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
+           : S.events.filter(e => e.done || e.date<t).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  let h = `<div class="seg"><a href="#agenda/prossimi" class="${tab==='prossimi'?'on':''}">In programma</a><a href="#agenda/storico" class="${tab==='storico'?'on':''}">Storico</a></div>
+    <div class="btns" style="margin-bottom:12px"><button class="btn pri" onclick="eventForm()">＋ Appuntamento</button>${tab==='prossimi'&&list.length?'<button class="btn" onclick="exportAllIcs()">📅 Tutti nel calendario</button>':''}</div><div class="card">`;
+  if (!list.length) return h + '<div class="empty">Niente qui</div></div>';
+  let cur = '';
+  list.slice(0,150).forEach(e => { const mk = ym(e.date); if (mk!==cur) { cur = mk; h += `<div class="fam">${fmtMonth(mk)}</div>`; } h += evRow(e); });
+  return h + '</div>';
+};
+function exportAllIcs(){ const l = S.events.filter(e => !e.done && e.date>=today()); downloadFile('appuntamenti-gruppo.ics', icsFor(l), 'text/calendar'); l.forEach(e => e.inCal = true); save(); render(); }
+
+V.rapporti = (arg) => {
+  const st = S.settings; const k = arg || prevMonth(ym(today())); const rep = S.reports[k] = S.reports[k] || {};
+  const ms = active(); const done = ms.filter(m => rep[m.id] && rep[m.id].p!=null).length; const yes = ms.filter(m => rep[m.id] && rep[m.id].p).length;
+  let h = `<div class="card"><h2><button class="btn sm" onclick="location.hash='#rapporti/${prevMonth(k)}'">‹</button><span style="flex:1;text-align:center;text-transform:capitalize">${fmtMonth(k)}</span><button class="btn sm" onclick="location.hash='#rapporti/${nextMonth(k)}'">›</button></h2>
+    <div class="meter"><i style="width:${ms.length?done*100/ms.length:0}%"></i></div><p class="small muted">${done} di ${ms.length} rapporti raccolti · ${yes} hanno partecipato al ministero</p>
+    <div class="btns"><button class="btn sm" onclick="exportCsv('${k}')">⬇ Esporta CSV</button></div></div><div class="card">`;
+  Object.entries(families()).forEach(([f, fm]) => { h += `<div class="fam">${esc(f)}</div>`; fm.forEach(m => { const r = rep[m.id]||{};
+    h += `<div class="row" style="flex-wrap:wrap"><div class="grow name">${esc(full(m))}${m.pioniere?' <span class="pill p-ok">'+m.pioniere+'</span>':''}</div>
+      <div class="att"><button class="yes${r.p===true?' on':''}" onclick="setRep('${k}','${m.id}','p',true)">Sì</button><button class="no${r.p===false?' on':''}" onclick="setRep('${k}','${m.id}','p',false)">No</button></div>
+      ${(st.repStudi||st.repOre||st.repNote)?`<div style="display:flex;gap:6px;width:100%">${st.repStudi?`<input type="number" min="0" placeholder="Studi biblici" value="${r.s??''}" onchange="setRep('${k}','${m.id}','s',this.value)">`:''}${st.repOre&&(m.pioniere||st.repOreAll)?`<input type="number" min="0" step="0.5" placeholder="Ore" value="${r.h??''}" onchange="setRep('${k}','${m.id}','h',this.value)">`:''}${st.repNote?`<input placeholder="Note" value="${esc(r.n||'')}" onchange="setRep('${k}','${m.id}','n',this.value)">`:''}</div>`:''}</div>`; }); });
+  return h + '</div>';
+};
+function setRep(k, id, f, v){ const rep = S.reports[k] = S.reports[k]||{}; const r = rep[id] = rep[id]||{};
+  if (f==='p') r.p = r.p===v ? null : v; else if (f==='n') r.n = v; else r[f] = v==='' ? null : +v;
+  save(); if (f==='p') render(); }
+function exportCsv(k){ const rep = S.reports[k]||{}; const rows = [['Cognome','Nome','Partecipato','Studi','Ore','Note']].concat(active().map(m => { const r = rep[m.id]||{}; return [m.cognome, m.nome, r.p==null?'':r.p?'Sì':'No', r.s??'', r.h??'', r.n||'']; }));
+  downloadFile('rapporti-'+k+'.csv', '\ufeff'+rows.map(r => r.map(c => '"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n'), 'text/csv'); }
+
+V.statistiche = () => {
+  const t = today(); const ms = active(); if (!ms.length) return '<div class="empty">Nessun dato ancora</div>';
+  // presenze per adunanza (ultime 12 registrate)
+  const recs = Object.values(S.meetings).filter(r => Object.keys(r.att||{}).length).sort((a,b)=>a.date.localeCompare(b.date)).slice(-12);
+  const avg = recs.length ? Math.round(recs.reduce((s,r)=>s+Object.values(r.att).filter(v=>v==='p').length,0)/recs.length*10)/10 : null;
+  // ultimi 6 mesi
+  let months = []; let k = ym(t); for (let i=0;i<6;i++){ months.unshift(k); k = prevMonth(k); }
+  const cnt = (type,mk) => S.events.filter(e => e.type===type && e.done && ym(e.date)===mk).length;
+  const repPct = mk => { const r = S.reports[mk]||{}; const d = ms.filter(m => r[m.id] && r[m.id].p!=null); return d.length ? Math.round(d.filter(m=>r[m.id].p).length*100/d.length) : null; };
+  const lastRep = months.slice(0,-1).reverse().find(mk => repPct(mk)!=null);
+  const visited = Object.values(families()).filter(f => { const d = lastVisitFamily(f); return d && diffDays(d,t) < S.settings.visitDays; }).length;
+  const withMin = ms.filter(m => { const d = lastEvent(m.id,'ministero'); return d && diffDays(d,t) < S.settings.ministryDays; }).length;
+  const bars = (data, unit) => { const max = Math.max(1, ...data.map(d=>d.v||0)); return '<div class="bars">'+data.map(d => `<div class="b"><small>${d.v==null?'':d.v+(unit||'')}</small><i style="height:${(d.v||0)*100/max}%"></i><em>${d.l}</em></div>`).join('')+'</div>'; };
+  const low = ms.map(m => ({m, a:attendance(m.id,90)})).filter(x => x.a.pct!=null && x.a.pct<S.settings.lowAtt).sort((a,b)=>a.a.pct-b.a.pct);
+  const needs = S.notes.filter(n => n.kind==='necessita' && !n.done).length;
+  return `<div class="stats" style="margin-bottom:12px">
+    <div class="stat"><b>${avg??'—'}</b><span>presenti in media (su ${ms.length})</span></div>
+    <div class="stat"><b>${visited}/${Object.keys(families()).length}</b><span>famiglie visitate negli ultimi ${S.settings.visitDays} gg</span></div>
+    <div class="stat"><b>${withMin}/${ms.length}</b><span>con cui sei uscito negli ultimi ${S.settings.ministryDays} gg</span></div>
+    <div class="stat"><b>${lastRep?repPct(lastRep)+'%':'—'}</b><span>hanno partecipato al ministero${lastRep?' ('+fmtMonth(lastRep)+')':''}</span></div>
+    <div class="stat"><b>${needs}</b><span>necessità aperte</span></div></div>
+  <div class="card"><h2>✅ Presenti alle ultime adunanze</h2>${recs.length?bars(recs.map(r=>({v:Object.values(r.att).filter(v=>v==='p').length, l:parse(r.date).getDate()+'/'+(parse(r.date).getMonth()+1)}))):'<div class="empty">Segna le presenze per vedere l\'andamento</div>'}</div>
+  <div class="card"><h2>📝 % partecipazione al ministero (rapporti)</h2>${bars(months.map(mk=>({v:repPct(mk), l:MONTHS[+mk.slice(5)-1]})),'%')}</div>
+  <div class="card"><h2>🏡 Visite e 🚶 uscite insieme per mese</h2>${bars(months.map(mk=>({v:cnt('visita',mk), l:MONTHS[+mk.slice(5)-1]})))}<p class="small muted" style="margin:4px 0 10px">Visite</p>${bars(months.map(mk=>({v:cnt('ministero',mk), l:MONTHS[+mk.slice(5)-1]})))}<p class="small muted" style="margin:4px 0 0">Uscite nel ministero</p></div>
+  <div class="card"><h2>⚠️ Presenze sotto il ${S.settings.lowAtt}% (3 mesi)</h2>${low.length?low.map(x=>`<div class="row click" onclick="location.hash='#gruppo/${x.m.id}'"><div class="grow name">${esc(full(x.m))}</div><div style="width:90px" class="meter"><i style="width:${x.a.pct}%"></i></div><span class="small">${x.a.pct}%</span></div>`).join(''):'<div class="empty">Nessuno 👍</div>'}</div>`;
+};
+
+/* ---------- impostazioni, import, backup ---------- */
+/* ---------- IMPOSTAZIONI (pagina completa) ---------- */
+V.impostazioni = (arg) => {
+  const st = S.settings; const sec = arg || '';
+  const card = (id, icon, title, body) => `<div class="card"><h2 class="click" style="cursor:pointer" onclick="location.hash='#impostazioni/${sec===id?'':id}'">${icon} ${title}<span class="r muted">${sec===id?'▾':'›'}</span></h2>${sec===id?body:''}</div>`;
+  const num = (id, v, l, hint) => `<label>${l}</label><input type="number" min="0" id="${id}" value="${v}" onchange="setSet('${id}', +this.value)">${hint?'<div class="small muted">'+hint+'</div>':''}`;
+  const chk = (id, v, l) => `<label style="color:var(--ink)"><input type="checkbox" style="width:auto" ${v?'checked':''} onchange="setSet('${id}', this.checked)"> ${l}</label>`;
+  let h = `<p class="small muted" style="margin:4px 4px 12px">Tocca una sezione per aprirla. Le modifiche si salvano subito.</p>`;
+  h += card('gruppo','🏷','Gruppo', `<label>Nome del gruppo (titolo dell'app)</label><input value="${esc(st.groupName)}" onchange="setSet('groupName', this.value.trim()||'Gruppo di Servizio')">
+    <label>Sorvegliante del gruppo</label><input value="${esc(st.leader)}" onchange="setSet('leader', this.value.trim())">
+    <label>Assistente</label><input value="${esc(st.assistant)}" onchange="setSet('assistant', this.value.trim())">`);
+  h += card('persone','👥',`Persone (${active().length})`, `<div class="btns" style="margin-bottom:8px"><button class="btn sm pri" onclick="memberForm()">＋ Aggiungi</button><button class="btn sm" onclick="importSheet()">Incolla elenco</button></div>
+    ${S.members.slice().sort((a,b)=>a.cognome.localeCompare(b.cognome)||a.nome.localeCompare(b.nome)).map(m => `<div class="row"><div class="grow"><div class="name${m.attivo===false?' muted':''}">${esc(m.cognome)} <span style="font-weight:400">${esc(m.nome)}</span></div><div class="small muted">${[m.ruolo, m.attivo===false?'non più nel gruppo':''].filter(Boolean).map(esc).join(' · ')}</div></div><button class="btn sm" title="Scambia nome e cognome" onclick="swapName('${m.id}')">⇄</button><button class="btn sm" onclick="memberForm(mById('${m.id}'))">Modifica</button><button class="btn sm danger" onclick="delMember('${m.id}')">🗑</button></div>`).join('') || '<div class="empty">Nessuna persona</div>'}
+    <p class="small muted">⇄ scambia nome e cognome se sono stati importati al contrario. Il cognome decide la famiglia.</p>`);
+  h += card('adunanze','✅','Orari delle adunanze', `<p class="small muted" style="margin:0">Orari normali di ogni settimana. Per cambiare una sola adunanza (eventi speciali) usa "Modifica" nella schermata Adunanze.</p>
+    ${st.schedule.map((s,i) => `<div class="row" style="flex-wrap:wrap"><input style="flex:2;min-width:150px" value="${esc(s.label)}" onchange="setSched(${i},'label',this.value)"><select style="flex:1" onchange="setSched(${i},'day',+this.value)">${DAYS.map((d,j)=>`<option value="${j}"${s.day===j?' selected':''}>${d}</option>`).join('')}</select><input type="time" style="flex:1" value="${s.time}" onchange="setSched(${i},'time',this.value)"><button class="btn sm danger" onclick="delSched(${i})">🗑</button></div>`).join('')}
+    <button class="btn sm" style="margin-top:8px" onclick="addSched()">＋ Aggiungi adunanza settimanale</button>`);
+  h += card('scadenze','⏱','Scadenze e soglie', num('visitDays', st.visitDays, 'Visita a ogni famiglia almeno ogni (giorni)')
+    + num('ministryDays', st.ministryDays, 'Uscire nel ministero con ciascuno almeno ogni (giorni)')
+    + num('absentDays', st.absentDays, 'Mostra gli assenti da sentire per (giorni dopo l\'adunanza)')
+    + num('lowAtt', st.lowAtt, 'Segnala chi ha presenze sotto il (%)', 'calcolato sugli ultimi 3 mesi')
+    + num('reportDay', st.reportDay, 'Ricordami di raccogliere i rapporti dal giorno (del mese successivo)', '1 = dal primo del mese')
+    + chk('monthlyActivity', st.monthlyActivity, 'Ricordami ogni mese di programmare un\'attività di gruppo'));
+  h += card('calendario','📅','Calendario e promemoria', chk('autoIcs', st.autoIcs, 'Quando salvo un appuntamento, aggiungilo subito al calendario')
+    + `<label>Promemoria predefiniti</label><div class="chips">${ALARMS.map(([v,l])=>`<span class="chip${st.alarms.includes(v)?' on':''}" onclick="toggleAlarm(${v})">${l}</span>`).join('')}</div>`
+    + `<label>Ora predefinita degli appuntamenti</label><input type="time" value="${st.defTime}" onchange="setSet('defTime', this.value)">`
+    + num('duration', st.duration, 'Durata predefinita (minuti)')
+    + `<label>Ora del promemoria per le note con scadenza</label><input type="time" value="${st.noteTime}" onchange="setSet('noteTime', this.value)">`);
+  h += card('rapporti','📝','Rapporto mensile', `<p class="small muted" style="margin:0">Campi da raccogliere oltre a "Ha partecipato: Sì / No".</p>`
+    + chk('repStudi', st.repStudi, 'Studi biblici') + chk('repOre', st.repOre, 'Ore') + chk('repOreAll', st.repOreAll, 'Ore anche per chi non è pioniere') + chk('repNote', st.repNote, 'Note'));
+  h += card('dati','💾','Dati e backup', `<p class="small muted" style="margin:0 0 10px">Tutto è salvato solo su questo dispositivo, nessun dato va su internet. Con il backup sposti i dati su un altro telefono o computer.${S.lastBackup?' Ultimo backup: '+fmtDate(S.lastBackup.slice(0,10))+'.':''}</p>
+    <div class="btns"><button class="btn pri" onclick="doBackup()">Scarica backup</button><button class="btn" onclick="restoreBackup()">Ripristina backup</button><button class="btn" onclick="loadDemo()">Dati di esempio</button><button class="btn danger" onclick="wipe()">Cancella tutto</button></div>`);
+  h += `<p class="small muted" style="text-align:center">Gruppo di Servizio · versione ${APP_VERSION} · funziona anche senza internet</p>`;
+  return h;
+};
+function setSet(k, v){ S.settings[k] = v; save(); if (k==='groupName' || typeof v==='boolean') render(); }
+function setSched(i, k, v){ S.settings.schedule[i][k] = v; save(); }
+function addSched(){ S.settings.schedule.push({day:6, time:'10:00', label:'Nuova adunanza'}); save(); render(); }
+function delSched(i){ if (confirm('Togliere questa adunanza settimanale? Le presenze già segnate restano.')) { S.settings.schedule.splice(i,1); save(); render(); } }
+function toggleAlarm(v){ const a = S.settings.alarms; const i = a.indexOf(v); if (i>=0) a.splice(i,1); else a.push(v); a.sort((x,y)=>y-x); save(); render(); }
+function swapName(id){ const m = mById(id); [m.nome, m.cognome] = [m.cognome, m.nome]; save(); render(); }
+function delMember(id){ const m = mById(id);
+  if (confirm('Eliminare '+full(m)+' e tutto il suo storico?\n(Se si è solo trasferito, meglio "Modifica" e togliere la spunta "Fa parte del gruppo".)')) {
+    S.members = S.members.filter(x => x.id!==id); S.notes = S.notes.filter(n => n.memberId!==id);
+    S.events.forEach(e => e.memberIds = e.memberIds.filter(x => x!==id)); save(); render(); } }
+function parseList(txt){ // riconosce l'elenco incollato così come lo scrivi in chat
+  const out = {leader:'', rows:[], skipped:[]};
+  const lines = txt.split(/\r?\n|;/).map(l => l.replace(/^[\s\-•*\d.)]+/, '').trim()).filter(Boolean);
+  lines.forEach(l => {
+    const g = l.match(/\bgruppo\s*(?:di|:)?\s*([A-ZÀ-Ý][\wÀ-ÿ']+(?:\s+[A-ZÀ-Ý][\wÀ-ÿ']+){0,3})\s*$/i);
+    if (g && /gruppo/i.test(l)) { out.leader = g[1].trim(); if (l.length > g[0].length + 2) out.skipped.push(l.slice(0, l.length-g[0].length).trim()); return; }
+    let ruolo = ''; const r = l.match(/^(assistente|sorvegliante)\s*:?\s*(.+)$/i);
+    if (r) { ruolo = r[1].toLowerCase(); l = r[2].trim(); }
+    l = l.replace(/\s*,\s*/, ' ').replace(/\s+/g,' ');
+    const words = l.split(' ');
+    if (words.length < 2 || words.length > 4 || /[.!?:0-9@]/.test(l)) { out.skipped.push(l); return; }
+    out.rows.push({words, ruolo, on:true});
+  });
+  // ordine: di base "Cognome Nome"; se l'ultima parola è un cognome già presente (e la prima no) è "Nome Cognome"
+  const firsts = new Set(out.rows.map(x => x.words[0].toLowerCase()).concat(S.members.map(m => m.cognome.toLowerCase())));
+  out.rows.forEach(x => { const last = x.words[x.words.length-1].toLowerCase(); const count = out.rows.filter(y => y.words[0].toLowerCase()===x.words[0].toLowerCase()).length;
+    x.swap = x.words.length===2 && firsts.has(last) && count===1 && !S.members.some(m => m.cognome.toLowerCase()===x.words[0].toLowerCase()); });
+  return out;
+}
+function rowName(x){ const w = x.words; return x.swap ? {cognome:w[w.length-1], nome:w.slice(0,-1).join(' ')} : {cognome:w[0], nome:w.slice(1).join(' ')}; }
+function importSheet(){
+  sheet(`<h3>Incolla l'elenco</h3><p class="small muted" style="margin-top:0">Incolla il testo così com'è (da WhatsApp, email, note…). Una persona per riga. Riconosco "Gruppo …" e "Assistente: …". Prima di salvare vedi un'anteprima e puoi correggere.</p>
+    <textarea id="iT" style="min-height:200px" placeholder="Gruppo Mario Rossi&#10;Assistente: Luca Bianchi&#10;Bianchi Anna&#10;Verdi Paolo"></textarea>
+    <div class="btns" style="margin-top:12px"><button class="btn pri" id="iP">Anteprima ›</button><button class="btn" id="iClip">📋 Incolla dagli appunti</button><button class="btn" data-close>Annulla</button></div><div id="iPrev"></div>`,
+  (el, close) => {
+    const ta = el.querySelector('#iT'); let parsed = null;
+    el.querySelector('#iClip').onclick = async () => { try { ta.value = await navigator.clipboard.readText(); show(); } catch(e) { toast('Tieni premuto nel riquadro e scegli Incolla'); ta.focus(); } };
+    ta.addEventListener('paste', () => setTimeout(show, 50));
+    el.querySelector('#iP').onclick = show;
+    function show(){
+      parsed = parseList(ta.value);
+      parsed.rows.forEach(x => { const n = rowName(x); if (S.members.some(m => m.cognome.toLowerCase()===n.cognome.toLowerCase() && m.nome.toLowerCase()===n.nome.toLowerCase())) x.on = false; });
+      draw();
+    }
+    function draw(){
+      const box = el.querySelector('#iPrev');
+      if (!parsed.rows.length) { box.innerHTML = '<div class="empty">Nessun nome riconosciuto</div>'; return; }
+      const fam = {}; parsed.rows.forEach(x => { if (x.on) { const c = rowName(x).cognome; fam[c] = (fam[c]||0)+1; } });
+      box.innerHTML = `<h3 style="margin-top:18px">Anteprima: ${parsed.rows.filter(x=>x.on).length} persone, ${Object.keys(fam).length} famiglie</h3>
+        ${parsed.leader?`<p class="small">Sorvegliante del gruppo: <b>${esc(parsed.leader)}</b></p>`:''}
+        <p class="small muted">Cognome in <b>grassetto</b>. Se è al contrario tocca ⇄. Togli la spunta per escludere una riga.</p>
+        ${parsed.rows.map((x,i) => { const n = rowName(x); const dup = S.members.some(m => m.cognome.toLowerCase()===n.cognome.toLowerCase() && m.nome.toLowerCase()===n.nome.toLowerCase());
+          return `<div class="row"><input type="checkbox" style="width:auto" data-on="${i}" ${x.on?'checked':''}><div class="grow${x.on?'':' muted'}"><b>${esc(n.cognome)}</b> ${esc(n.nome)} ${x.ruolo?'<span class="pill p-pri">'+esc(x.ruolo)+'</span>':''}${dup?' <span class="pill p-warn">già presente</span>':''}</div><button class="btn sm" data-sw="${i}">⇄</button></div>`; }).join('')}
+        ${parsed.skipped.length?`<p class="small muted">Righe ignorate: ${parsed.skipped.map(esc).join(' · ')}</p>`:''}
+        <div class="btns" style="margin-top:12px"><button class="btn pri" id="iS">✔ Salva ${parsed.rows.filter(x=>x.on).length} persone</button></div>`;
+      box.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => { const x = parsed.rows[+b.dataset.sw]; x.swap = !x.swap; redraw(); });
+      box.querySelectorAll('[data-on]').forEach(c => c.onchange = () => { parsed.rows[+c.dataset.on].on = c.checked; redraw(); });
+      box.querySelector('#iS').onclick = () => {
+        let n = 0;
+        parsed.rows.filter(x => x.on).forEach(x => { const nm = rowName(x);
+          if (S.members.some(m => m.cognome.toLowerCase()===nm.cognome.toLowerCase() && m.nome.toLowerCase()===nm.nome.toLowerCase())) return;
+          S.members.push({id:uid(), nome:nm.nome, cognome:nm.cognome, ruolo:x.ruolo, telefono:'', indirizzo:'', pioniere:'', attivo:true}); n++;
+          if (x.ruolo==='assistente') S.settings.assistant = nm.nome+' '+nm.cognome; });
+        if (parsed.leader) { S.settings.leader = parsed.leader; if (S.settings.groupName==='Gruppo di Servizio') S.settings.groupName = 'Gruppo '+parsed.leader.split(' ').slice(-1)[0]; }
+        save(); close(); render(); toast(n+' persone aggiunte');
+      };
+    }
+    const redraw = () => draw();
+  });
+}
+function doBackup(){ S.lastBackup = new Date().toISOString(); save(); downloadFile('backup-gruppo-'+today()+'.json', JSON.stringify(S), 'application/json'); toast('Backup scaricato: conservalo in un posto sicuro'); render(); }
+function restoreBackup(){ const i = document.createElement('input'); i.type='file'; i.accept='.json,application/json';
+  i.onchange = () => { const f = i.files[0]; if (!f) return; f.text().then(txt => { try { const d = JSON.parse(txt); if (!d.members) throw 0; if (!confirm('Sostituire i dati attuali con quelli del backup?')) return; S = Object.assign(defaults(), d, {settings:Object.assign(defaults().settings, d.settings||{})}); save(); document.querySelector('.sheet-bg')?.remove(); render(); toast('Backup ripristinato'); } catch(e) { alert('File non valido'); } }); };
+  i.click(); }
+function wipe(){ if (confirm('Cancellare TUTTI i dati da questo dispositivo? Fai prima un backup.') && confirm('Sei sicuro?')) { localStorage.removeItem(KEY); S = defaults(); document.querySelector('.sheet-bg')?.remove(); render(); } }
+function loadDemo(){ // dati di fantasia per provare l'app
+  const names = ['Rossi Mario','Rossi Anna','Rossi Luca','Bianchi Paola','Bianchi Franco','Verdi Giulia','Neri Carlo','Neri Sara','Galli Teresa','Fontana Marco','Fontana Elisa','Moretti Rita'];
+  S.members = names.map(l => { const [c,...n] = l.split(' '); return {id:uid(), cognome:c, nome:n.join(' '), ruolo:'', telefono:'', indirizzo:'', pioniere:'', attivo:true}; });
+  S.members[3].ruolo = 'assistente'; S.members[5].pioniere = 'regolare';
+  const t = today(); const ids = S.members.map(m=>m.id);
+  pastMeetings(56).forEach(m => { const att = {}; ids.forEach((id,i) => att[id] = (i*7 + parse(m.date).getDate()) % 9 === 0 ? 'a' : 'p'); S.meetings[m.key] = {key:m.key, date:m.date, time:m.time, label:m.label, att, follow:{}}; });
+  S.events = [
+    {id:uid(), type:'visita', memberIds:ids.slice(0,3), date:addDays(t,-20), time:'18:00', duration:60, place:'', text:'Tutto bene, chiedono aiuto per i trasporti la domenica', done:true},
+    {id:uid(), type:'ministero', memberIds:[ids[6]], date:addDays(t,-12), time:'10:00', duration:120, place:'', text:'', done:true},
+    {id:uid(), type:'ministero', memberIds:[ids[9]], date:addDays(t,3), time:'09:30', duration:120, place:'', text:'', done:false},
+    {id:uid(), type:'visita', memberIds:[ids[8]], date:addDays(t,5), time:'17:00', duration:60, place:'', text:'', done:false}];
+  S.notes = [{id:uid(), memberId:ids[8], date:t, kind:'necessita', text:'Ha bisogno di un passaggio per le adunanze', due:'', done:false},
+             {id:uid(), memberId:ids[1], date:t, kind:'promemoria', text:'Portare le pubblicazioni richieste', due:addDays(t,2), done:false}];
+  const lm = prevMonth(ym(t)); S.reports[lm] = {}; ids.slice(0,8).forEach((id,i) => S.reports[lm][id] = {p: i!==4, s: i%3===0?1:null, h: i===5?52:null});
+  save(); render(); toast('Dati di esempio caricati (Impostazioni › Dati › Cancella tutto per ripartire)');
+}
+
+/* ---------- router ---------- */
+function render(){
+  const [tab, arg] = (location.hash.slice(1) || 'oggi').split('/');
+  const view = V[tab] ? tab : 'oggi';
+  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.t===view));
+  $('#title').textContent = S.settings.groupName;
+  const y = window.scrollY; $('#app').innerHTML = V[view](arg);
+  if (render.last === location.hash) window.scrollTo(0, y); else window.scrollTo(0,0);
+  render.last = location.hash;
+}
+window.addEventListener('hashchange', render);
+$('#btnSettings').onclick = () => location.hash = '#impostazioni';
+render();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
