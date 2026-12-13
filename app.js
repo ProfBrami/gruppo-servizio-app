@@ -6,7 +6,7 @@
    ========================================================= */
 const KEY = 'gruppoServizio.v1';
 const META_KEY = KEY + '.meta';
-const APP_VERSION = '2.0';
+const APP_VERSION = '2.1';
 const DAYS = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const MONTHS = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
 const MONTHS_L = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
@@ -338,7 +338,7 @@ V.oggi = () => {
   const upcoming = S.events.filter(e => !e.done && (e.date>t || (e.date===t && e.time>=now))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   const toConfirm = S.events.filter(e => !e.done && (e.date<t || (e.date===t && e.time<now)));
   const absent = [];
-  Object.values(S.meetings).filter(r => r.date>=addDays(t,-S.settings.absentDays)).forEach(r => Object.entries(r.att||{}).forEach(([id,v]) => { if (v==='a' && !(r.follow||{})[id] && mById(id)) absent.push({r, m:mById(id)}); }));
+  const lastR = lastRegistered(); if (lastR) Object.entries(lastR.att||{}).forEach(([id,v]) => { if (v==='a' && !(lastR.follow||{})[id] && mById(id) && mById(id).attivo!==false) absent.push({r:lastR, m:mById(id)}); });
   const fams = families(); const visitDue = Object.entries(fams).map(([f,ms]) => ({f, ms, d:lastVisitFamily(ms)})).filter(x => !x.d || diffDays(x.d,t) >= S.settings.visitDays).sort((a,b)=>(a.d||'').localeCompare(b.d||''));
   const minDue = active().map(m => ({m, d:lastEvent(m.id,'ministero')})).filter(x => !x.d || diffDays(x.d,t) >= S.settings.ministryDays).sort((a,b)=>(a.d||'').localeCompare(b.d||''));
   const month = ym(t); const actThisMonth = S.events.some(e => e.type==='attivita' && ym(e.date)===month);
@@ -355,7 +355,7 @@ V.oggi = () => {
     <button onclick="eventForm(null,{type:'ministero',done:true})"><span class="badge-ico bi-ok">${I('book')}</span>Uscita fatta</button></div>`;
   if (toConfirm.length) h += `<div class="card">${sec('alert','Sono stati svolti?','', 'bi-warn')}${toConfirm.map(e=>evRow(e)).join('')}</div>`;
   h += `<div class="card">${sec('calendar','In programma',`<a class="btn sm ghost" href="#agenda">Tutti</a>`)}${upcoming.length ? upcoming.slice(0,5).map(e=>evRow(e)).join('') : '<div class="empty">Nessun appuntamento in programma</div>'}</div>`;
-  if (absent.length) h += `<div class="card">${sec('phone','Assenti da sentire','<span class="pill p-bad">'+absent.length+'</span>','bi-bad')}${absent.map(({r,m}) => `<div class="row">${avatar(m)}<div class="grow"><div class="name">${esc(full(m))}</div><div class="sub">assente ${fmtDate(r.date)}</div></div>${m.telefono?`<a class="btn sm ghost" href="tel:${esc(m.telefono)}">${I('phone')}</a>`:''}<button class="btn sm" onclick="followUp('${r.key}','${m.id}')">${I('check')} Sentito</button></div>`).join('')}</div>`;
+  if (absent.length) h += `<div class="card">${sec('phone','Assenti all\'ultima adunanza','<span class="pill p-bad">'+absent.length+'</span>','bi-bad')}${absent.map(({r,m}) => `<div class="row">${avatar(m)}<div class="grow"><div class="name">${esc(full(m))}</div><div class="sub">assente ${fmtDate(r.date)}</div></div>${m.telefono?`<a class="btn sm ghost" href="tel:${esc(m.telefono)}">${I('phone')}</a>`:''}<button class="btn sm" onclick="followUp('${r.key}','${m.id}')">${I('check')} Sentito</button></div>`).join('')}</div>`;
   if (reminders.length || needs.length) h += `<div class="card">${sec('bell','Promemoria e necessità','','bi-warn')}${reminders.concat(needs).map(noteRow).join('')}</div>`;
   if (!actThisMonth && S.settings.monthlyActivity) h += `<div class="card">${sec('spark','Attività di gruppo di '+MONTHS_L[new Date().getMonth()],'','bi-warn')}<p class="muted small" style="margin:4px 0 12px">Non l'hai ancora programmata.</p><button class="btn sm pri" onclick="eventForm(null,{type:'attivita',memberIds:active().map(m=>m.id)})">${I('plus')} Programmala</button></div>`;
   if (missing.length && new Date().getDate() >= S.settings.reportDay) h += `<div class="card">${sec('report','Rapporti di '+fmtMonth(lastM))}<p class="small" style="margin:6px 0 10px">Mancano <b>${missing.length}</b> rapporti su ${active().length}.</p><div class="meter" style="margin-bottom:12px"><i style="width:${(active().length-missing.length)*100/Math.max(1,active().length)}%"></i></div><a class="btn sm pri" href="#rapporti/${lastM}">Raccogli i rapporti</a></div>`;
@@ -410,31 +410,63 @@ function memberView(id){
   <div class="card">${sec('report','Rapporti degli ultimi 12 mesi')}<table><tr><th>Mese</th><th>Partecipato</th><th>Studi</th><th>Ore</th></tr>${months.map(k => { const r = (S.reports[k]||{})[id]; return `<tr><td style="text-transform:capitalize">${fmtMonth(k)}</td><td>${!r||r.p==null?'<span class="muted">—</span>':r.p?'<span class="pill p-ok">Sì</span>':'<span class="pill p-bad">No</span>'}</td><td>${r&&r.s?r.s:''}</td><td>${r&&r.h?r.h:''}</td></tr>`; }).join('')}</table></div>`;
 }
 
+/* ---------- adunanze: calendario ---------- */
+let calMonth = null;
+const isRegistered = r => r && Object.keys(r.att||{}).length > 0;
+function meetingsAround(from, to){ // adunanze in programma + quelle registrate (anche se l'orario è cambiato dopo)
+  const list = scheduledBetween(from, to); const keys = new Set(list.map(m => m.key));
+  Object.values(S.meetings).forEach(r => { if (r.date>=from && r.date<=to && !keys.has(r.key)) list.push(Object.assign({special:false, cancelled:false}, r)); });
+  return list.sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time));
+}
+function meetingByKey(key){
+  if (S.meetings[key]) return Object.assign({}, meetingsAround(S.meetings[key].date, S.meetings[key].date).find(m => m.key===key) || {}, S.meetings[key]);
+  if (key.startsWith('x:')) return S.overrides[key] ? Object.assign({key, special:true}, S.overrides[key]) : null;
+  const d = key.split('#')[0]; return scheduledBetween(addDays(d,-40), addDays(d,40)).find(m => m.key===key) || null;
+}
+function lastRegistered(){ return Object.values(S.meetings).filter(r => isRegistered(r) && r.date<=today()).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')))[0]; }
 V.adunanze = (arg) => {
-  const list = pastMeetings(60).reverse();
-  const key = arg ? decodeURIComponent(arg) : (list[0]||{}).key;
-  let h = '';
-  if (active().length && key) {
-    const meta = list.find(m => m.key===key) || S.meetings[key];
-    if (meta) {
-      const r = S.meetings[key] || {key, date:meta.date, time:meta.time, label:meta.label, att:{}, follow:{}};
-      const fams = families(); const pres = Object.values(r.att).filter(v=>v==='p').length, abs = Object.values(r.att).filter(v=>v==='a').length;
-      h += `<select style="margin-bottom:12px;font-weight:600" onchange="location.hash='#adunanze/'+encodeURIComponent(this.value)">${list.map(m => `<option value="${m.key}"${m.key===key?' selected':''}>${fmtDate(m.date)} · ${esc(m.label)}${S.meetings[m.key]?' ✓':''}</option>`).join('')}</select>
-        <div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><b style="color:var(--ok)">${pres}</b><span>presenti</span></div><div class="stat"><b style="color:var(--bad)">${abs}</b><span>assenti</span></div><div class="stat"><b>${active().length-pres-abs}</b><span>da segnare</span></div></div>
-        <div class="card" style="padding:8px 16px 12px"><div class="btns" style="margin:8px 0 4px"><button class="btn sm" onclick="allPresent('${key}')">${I('check')} Tutti gli altri presenti</button></div>`;
-      Object.entries(fams).forEach(([f, ms]) => { h += `<div class="fam">${esc(f)}</div>`; ms.forEach((m,i) => { const v = r.att[m.id];
-        h += `<div class="row${i?'':' first'}">${avatar(m)}<div class="grow name">${esc(full(m))}${v==='a'?((r.follow||{})[m.id]?' <span class="pill p-ok">sentito</span>':` <button class="btn sm ghost" onclick="followUp('${key}','${m.id}')">Sentito?</button>`):''}</div><div class="att"><button class="yes${v==='p'?' on':''}" aria-label="presente" onclick="mark('${key}','${m.id}','p')">${I('check')}</button><button class="no${v==='a'?' on':''}" aria-label="assente" onclick="mark('${key}','${m.id}','a')">${I('x')}</button></div></div>`; }); });
-      h += '</div>';
-    }
-  } else if (!active().length) h += '<div class="empty">Aggiungi prima le persone del gruppo.</div>';
-  h += `<div class="card">${sec('calendar','Prossime adunanze',`<button class="btn sm" onclick="specialMeeting()">${I('plus')} Evento</button>`)}${scheduledBetween(addDays(today(),1), addDays(today(),28)).map(m => `<div class="row"><div class="grow"><div class="name" style="${m.cancelled?'text-decoration:line-through;color:var(--muted)':''}">${esc(m.label)}</div><div class="sub">${fmtDate(m.date)} · ${m.time}${m.note?' · '+esc(m.note):''}</div></div>${m.special?'<span class="pill p-warn">variata</span>':''}<button class="btn sm ghost" onclick="editMeeting('${m.key}')">${I('edit')}</button></div>`).join('')||'<div class="empty">Nessuna</div>'}</div>`;
-  return h;
+  const t = today(), now = new Date().toTimeString().slice(0,5);
+  let key = arg ? decodeURIComponent(arg) : null;
+  if (!key) { const past = pastMeetings(21).filter(m => !(m.date===t && m.time>now)).reverse(); key = (past[0] || nextMeetings(1)[0] || {}).key; }
+  const sel = key ? meetingByKey(key) : null;
+  if (!calMonth || arg !== V.adunanze.lastArg) calMonth = ym(sel ? sel.date : t);
+  V.adunanze.lastArg = arg;
+  const first = parse(calMonth+'-01'), lead = (first.getDay()+6)%7, dim = new Date(first.getFullYear(), first.getMonth()+1, 0).getDate();
+  const list = meetingsAround(calMonth+'-01', calMonth+'-'+pad(dim)); const byDay = {};
+  list.forEach(m => (byDay[m.date] = byDay[m.date] || []).push(m));
+  let cells = ''; for (let i=0;i<lead;i++) cells += '<span></span>';
+  for (let d=1; d<=dim; d++) { const ds = calMonth+'-'+pad(d); const ms = (byDay[ds]||[]).filter(m => !m.cancelled);
+    const reg = ms.some(m => isRegistered(S.meetings[m.key])); const isSel = sel && sel.date===ds; const fut = ds>t;
+    const cls = ['cd', ms.length?'has':'', reg?'reg':'', fut?'fut':'', ds===t?'today':'', isSel?'sel':''].filter(Boolean).join(' ');
+    cells += ms.length ? `<button class="${cls}" onclick="location.hash='#adunanze/'+encodeURIComponent('${ms[0].key}')">${d}${reg?'<i class="bm"></i>':'<i class="dot"></i>'}</button>` : `<span class="${cls}">${d}</span>`; }
+  const regCount = list.filter(m => isRegistered(S.meetings[m.key])).length;
+  let h = `<div class="card cal"><div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
+      <button class="iconbtn" aria-label="Mese precedente" onclick="calMonth=prevMonth(calMonth);render()">${I('back')}</button>
+      <div style="flex:1;text-align:center"><div style="font-weight:700;font-size:17px;text-transform:capitalize">${fmtMonth(calMonth)}</div><div class="small muted">${regCount} registrate</div></div>
+      <button class="iconbtn" aria-label="Mese successivo" onclick="calMonth=nextMonth(calMonth);render()">${I('chev')}</button></div>
+    <div class="cgrid">${['L','M','M','G','V','S','D'].map(x=>`<b>${x}</b>`).join('')}${cells}</div>
+    <div class="legend small muted"><span><i class="bm"></i> registrata</span><span><i class="dot"></i> da registrare / in programma</span><button class="btn sm ghost" style="margin-left:auto" onclick="specialMeeting()">${I('plus')} Evento</button></div></div>`;
+  if (!sel) return h + '<div class="empty">Tocca un giorno con un\'adunanza</div>';
+  const sameDay = (byDay[sel.date]||meetingsAround(sel.date, sel.date)).filter(m => !m.cancelled);
+  if (sameDay.length > 1) h += `<div class="seg">${sameDay.map(m => `<a href="#adunanze/${encodeURIComponent(m.key)}" class="${m.key===sel.key?'on':''}">${esc(m.label)} · ${m.time}</a>`).join('')}</div>`;
+  const future = sel.date>t || (sel.date===t && sel.time>now);
+  h += `<div class="card" style="padding-bottom:10px"><div style="display:flex;align-items:flex-start;gap:10px"><div class="grow" style="flex:1"><div style="font-size:18px;font-weight:700;letter-spacing:-.01em">${esc(sel.label)}</div><div class="sub">${fmtLong(sel.date)} · ${sel.time}${sel.note?' · '+esc(sel.note):''}</div></div>${sel.special?'<span class="pill p-warn">variata</span>':''}${S.meetings[sel.key]&&isRegistered(S.meetings[sel.key])?'<span class="pill p-ok">registrata</span>':''}<button class="btn sm ghost" onclick="editMeeting('${sel.key}')">${I('edit')}</button></div>`;
+  if (sel.cancelled) return h + '<p class="muted">Annullata.</p></div>';
+  if (future && !isRegistered(S.meetings[sel.key])) return h + `<p class="small muted" style="margin:10px 0 2px">In programma. Potrai segnare le presenze dal giorno dell'adunanza.</p></div>`;
+  if (!active().length) return h + '<div class="empty">Aggiungi prima le persone del gruppo.</div></div>';
+  const r = S.meetings[sel.key] || {att:{}, follow:{}};
+  const pres = Object.values(r.att).filter(v=>v==='p').length, abs = Object.values(r.att).filter(v=>v==='a').length;
+  h += `<div style="display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap"><span class="pill p-ok">${pres} presenti</span><span class="pill p-bad">${abs} assenti</span><span class="pill p-gray">${active().length-pres-abs} da segnare</span><button class="btn sm" style="margin-left:auto" onclick="allPresent('${sel.key}')">${I('check')} Altri presenti</button></div></div>`;
+  h += '<div class="card" style="padding:4px 16px 12px">';
+  Object.entries(families()).forEach(([f, ms]) => { h += `<div class="fam">${esc(f)}</div>`; ms.forEach((m,i) => { const v = r.att[m.id];
+    h += `<div class="row${i?'':' first'}">${avatar(m)}<div class="grow name">${esc(full(m))}${v==='a'?((r.follow||{})[m.id]?' <span class="pill p-ok">sentito</span>':''):''}</div><div class="att"><button class="yes${v==='p'?' on':''}" aria-label="presente" onclick="mark('${sel.key}','${m.id}','p')">${I('check')}</button><button class="no${v==='a'?' on':''}" aria-label="assente" onclick="mark('${sel.key}','${m.id}','a')">${I('x')}</button></div></div>`; }); });
+  return h + '</div>';
 };
-function ensureMeeting(key){ if (!S.meetings[key]) { const m = pastMeetings(60).find(x => x.key===key); S.meetings[key] = {key, date:m.date, time:m.time, label:m.label, att:{}, follow:{}}; } return S.meetings[key]; }
+function ensureMeeting(key){ if (!S.meetings[key]) { const m = meetingByKey(key); S.meetings[key] = {key, date:m.date, time:m.time, label:m.label, att:{}, follow:{}}; } return S.meetings[key]; }
 function mark(key, id, v){ const r = ensureMeeting(key); if (r.att[id]===v) delete r.att[id]; else r.att[id] = v; save(); render(); }
 function allPresent(key){ const r = ensureMeeting(key); active().forEach(m => { if (!r.att[m.id]) r.att[m.id]='p'; }); save(); render(); }
 function editMeeting(key){
-  const m = scheduledBetween(addDays(today(),-7), addDays(today(),60)).find(x => x.key===key); if (!m) return;
+  const m = meetingByKey(key); if (!m) return;
   sheet(`<h3>Modifica adunanza</h3><p class="muted" style="margin:0">Per eventi speciali: assemblee, visite, commemorazione…</p>
     <label class="f">Titolo</label><input id="oL" value="${esc(m.label)}">
     <div class="grid2"><div><label class="f">Data</label><input type="date" id="oD" value="${m.date}"></div><div><label class="f">Ora</label><input type="time" id="oT" value="${m.time}"></div></div>
@@ -531,7 +563,6 @@ V.impostazioni = (arg) => {
     <button class="btn sm" style="margin-top:8px" onclick="addSched()">${I('plus')} Aggiungi adunanza settimanale</button>`);
   h += card('scadenze','clock','Scadenze e soglie', num('visitDays', st.visitDays, 'Visita a ogni famiglia almeno ogni (giorni)')
     + num('ministryDays', st.ministryDays, 'Uscire nel ministero con ciascuno almeno ogni (giorni)')
-    + num('absentDays', st.absentDays, 'Mostra gli assenti da sentire per (giorni)')
     + num('lowAtt', st.lowAtt, 'Segnala chi ha presenze sotto il (%)', 'Calcolato sugli ultimi 3 mesi.')
     + num('reportDay', st.reportDay, 'Ricorda i rapporti dal giorno del mese', '1 = dal primo del mese successivo.')
     + chk('monthlyActivity', st.monthlyActivity, 'Ricordami ogni mese l\'attività di gruppo'), 'bi-warn');
