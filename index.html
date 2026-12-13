@@ -162,8 +162,23 @@ th{color:var(--muted);font-weight:600;font-size:12px;border-top:0}
 </div></header>
 <main id="app"></main>
 <nav class="tabs"><div class="in" id="tabs"></div></nav>
-<script src="config.js"></script>
-<script src="app.js"></script>
-<script type="module" src="sync.js"></script>
+<script>
+// Controllo di avvio: se l'app non parte, mostra il motivo e un pulsante per ripartire pulita (i dati restano).
+window.__errs = [];
+addEventListener('error', e => window.__errs.push((e.message||'') + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : '') || ('Risorsa non caricata: ' + (e.target && (e.target.src||e.target.href)))), true);
+addEventListener('unhandledrejection', e => window.__errs.push('Promise: ' + (e.reason && e.reason.message || e.reason)));
+window.__resetApp = async () => {
+  try { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); } catch(e) {}
+  try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch(e) {}
+  location.replace(location.pathname + '?r=' + Date.now());
+};
+setTimeout(() => { if (window.__booted) return;
+  const m = document.getElementById('app');
+  m.innerHTML = '<div style="max-width:520px;margin:40px auto;padding:20px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow)"><h2 style="margin:0 0 8px;font-size:20px">L\'app non si è avviata</h2><p style="color:var(--muted);margin:0 0 14px">I tuoi dati sono al sicuro. Premi il pulsante per ricaricare l\'app pulita.</p><button class="btn pri" onclick="__resetApp()">Ricarica l\'app</button><pre style="white-space:pre-wrap;font-size:12px;color:var(--muted);margin-top:16px">' + (window.__errs.join('\n') || 'Nessun errore registrato') + '\n' + navigator.userAgent + '</pre></div>';
+}, 4000);
+</script>
+<script src="config.js?v=2.3"></script>
+<script src="app.js?v=2.3"></script>
+<script type="module" src="sync.js?v=2.3"></script>
 </body>
 </html>

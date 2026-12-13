@@ -6,7 +6,7 @@
    ========================================================= */
 const KEY = 'gruppoServizio.v1';
 const META_KEY = KEY + '.meta';
-const APP_VERSION = '2.2';
+const APP_VERSION = '2.3';
 const DAYS = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const MONTHS = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
 const MONTHS_L = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
@@ -748,7 +748,7 @@ function render(){
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.t===view));
   $('#title').textContent = view==='gruppo' && arg ? 'Persona' : TITLES[view];
   $('#grp').textContent = S.settings.groupName;
-  const y = window.scrollY; $('#app').innerHTML = V[view](arg);
+  const y = window.scrollY; let html; try { html = V[view](arg); } catch(e) { console.error(e); html = `<div class="card"><b>Errore in questa schermata</b><p class="small muted">${esc(e.message)}</p><button class="btn sm" onclick="__resetApp()">Ricarica l'app</button></div>`; } $('#app').innerHTML = html;
   document.querySelector('.fab')?.remove();
   if ((view==='oggi' && S.members.length) || view==='agenda') { const f = document.createElement('button'); f.className='fab'; f.setAttribute('aria-label','Nuovo appuntamento'); f.innerHTML = I('plus'); f.onclick = () => eventForm(); document.body.appendChild(f); }
   if (view==='impostazioni') wireAccount();
@@ -759,6 +759,7 @@ function render(){
 window.addEventListener('hashchange', render);
 $('#btnSettings').onclick = () => location.hash = '#impostazioni';
 $('#btnSync').onclick = () => location.hash = '#impostazioni';
-if (!localStorage.getItem(META_KEY)) { stamp(); persist(); }
+try { if (!localStorage.getItem(META_KEY)) { stamp(); persist(); } } catch(e) { console.error(e); window.__errs && __errs.push('stamp: '+e.message); }
 render();
+window.__booted = true;
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
