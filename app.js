@@ -6,7 +6,7 @@
    ========================================================= */
 const KEY = 'gruppoServizio.v1';
 const META_KEY = KEY + '.meta';
-const APP_VERSION = '2.1';
+const APP_VERSION = '2.2';
 const DAYS = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const MONTHS = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
 const MONTHS_L = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
@@ -442,10 +442,10 @@ V.adunanze = (arg) => {
   const regCount = list.filter(m => isRegistered(S.meetings[m.key])).length;
   let h = `<div class="card cal"><div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
       <button class="iconbtn" aria-label="Mese precedente" onclick="calMonth=prevMonth(calMonth);render()">${I('back')}</button>
-      <div style="flex:1;text-align:center"><div style="font-weight:700;font-size:17px;text-transform:capitalize">${fmtMonth(calMonth)}</div><div class="small muted">${regCount} registrate</div></div>
+      <div style="flex:1;text-align:center"><div style="font-weight:700;font-size:16px;text-transform:capitalize">${fmtMonth(calMonth)} <span class="small muted" style="font-weight:500;text-transform:none">· ${regCount} registrate</span></div></div>
       <button class="iconbtn" aria-label="Mese successivo" onclick="calMonth=nextMonth(calMonth);render()">${I('chev')}</button></div>
-    <div class="cgrid">${['L','M','M','G','V','S','D'].map(x=>`<b>${x}</b>`).join('')}${cells}</div>
-    <div class="legend small muted"><span><i class="bm"></i> registrata</span><span><i class="dot"></i> da registrare / in programma</span><button class="btn sm ghost" style="margin-left:auto" onclick="specialMeeting()">${I('plus')} Evento</button></div></div>`;
+    <div class="cgrid">${['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].map((x,i)=>`<b class="${i>4?'we':''}">${x}</b>`).join('')}${cells}</div>
+    <div class="legend small muted"><span><i class="bm"></i> registrata</span><span><i class="dot"></i> da segnare</span><button class="btn sm ghost" style="margin-left:auto" onclick="specialMeeting()">${I('plus')} Evento</button></div></div>`;
   if (!sel) return h + '<div class="empty">Tocca un giorno con un\'adunanza</div>';
   const sameDay = (byDay[sel.date]||meetingsAround(sel.date, sel.date)).filter(m => !m.cancelled);
   if (sameDay.length > 1) h += `<div class="seg">${sameDay.map(m => `<a href="#adunanze/${encodeURIComponent(m.key)}" class="${m.key===sel.key?'on':''}">${esc(m.label)} · ${m.time}</a>`).join('')}</div>`;
